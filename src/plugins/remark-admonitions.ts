@@ -1,4 +1,4 @@
-import type { AdmonitionType } from "../types";
+import type { AdmonitionType } from "../types.ts";
 import { type Properties, h as _h } from "hastscript";
 import type { Node, Paragraph as P, Parent, PhrasingContent, Root } from "mdast";
 import type { Directives, LeafDirective, TextDirective } from "mdast-util-directive";
