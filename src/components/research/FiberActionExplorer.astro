@@ -25,28 +25,18 @@
       </label>
       <output data-angles class="block text-sm tabular-nums">0° + 60° → 60° on the fiber</output>
       <details class="border-t border-themeBorder pt-2 text-sm">
-        <summary class="cursor-pointer">Initial coordinate and metric scale</summary>
-        <div class="mt-2 space-y-2">
-          <label class="block">
-            Initial coordinate ξ/(2πR)
-            <input data-phase type="range" min="0" max="1" value="0" step="0.01"
-              class="block w-full accent-[hsl(var(--theme-accent))]" />
-          </label>
-          <label class="block">
-            Metric scale φ
-            <input data-metric type="range" min="0.25" max="3" value="1" step="0.05"
-              class="block w-full accent-[hsl(var(--theme-accent))]" />
-          </label>
-          <output data-circumference class="block tabular-nums">For R = 1, the coordinate period is 6.28 and the physical circumference is 6.28.</output>
-        </div>
+        <summary class="cursor-pointer">Initial coordinate</summary>
+        <label class="mt-2 block">
+          Initial coordinate ξ/(2πR)
+          <input data-phase type="range" min="0" max="1" value="0" step="0.01"
+            class="block w-full accent-[hsl(var(--theme-accent))]" />
+        </label>
       </details>
     </div>
   </div>
 </fiber-action-explorer>
 
 <script>
-  const fullTurn = 2 * Math.PI;
-
   function pointOnFiber(phase: number, radius: number) {
     return [100 + radius * Math.cos(phase), 63 - radius * Math.sin(phase)];
   }
@@ -61,13 +51,11 @@
     connectedCallback() {
       const angle = this.querySelector<HTMLInputElement>('[data-angle]');
       const phase = this.querySelector<HTMLInputElement>('[data-phase]');
-      const metric = this.querySelector<HTMLInputElement>('[data-metric]');
       const initial = this.querySelector('[data-start]');
       const rotated = this.querySelector('[data-rotated]');
       const arc = this.querySelector('[data-angle-arc]');
       const angles = this.querySelector('[data-angles]');
-      const circumference = this.querySelector('[data-circumference]');
-      if (!angle || !phase || !metric || !initial || !rotated || !arc || !angles || !circumference) return;
+      if (!angle || !phase || !initial || !rotated || !arc || !angles) return;
 
       const update = () => {
         const initialDegrees = (phase.valueAsNumber % 1) * 360;
@@ -87,8 +75,6 @@
         angle.setAttribute('aria-valuetext', rotation + ' degrees');
         angles.textContent = Number(initialDegrees.toFixed(1)) + '° ' + (rotation < 0 ? '−' : '+') + ' ' +
           Math.abs(rotation) + '° → ' + Number(rotatedDegrees.toFixed(1)) + '° on the fiber';
-        circumference.textContent = 'For R = 1, the coordinate period is ' + fullTurn.toFixed(2) +
-          ' and the physical circumference is ' + (fullTurn * metric.valueAsNumber).toFixed(2) + '.';
       };
       this.oninput = update;
       update();

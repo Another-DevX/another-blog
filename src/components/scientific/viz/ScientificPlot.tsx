@@ -30,6 +30,7 @@ export interface ScientificPlotProps {
   metadata?: ProvenanceMetadata;
   syncGroup?: string;
   staticFallbackSrc?: string;
+  showExportTools?: boolean;
   className?: string;
 }
 
@@ -58,6 +59,7 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
   metadata,
   syncGroup,
   staticFallbackSrc,
+  showExportTools = true,
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -194,20 +196,20 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
       title={title}
       subtitle={subtitle}
       sampling={sampling}
-      metadata={metadata}
+      metadata={showExportTools ? metadata : undefined}
       staticFallbackSrc={staticFallbackSrc}
-      onExportPNG={handleExportPNG}
-      onExportSVG={handleExportSVG}
-      onDownloadCSV={handleDownloadCSV}
-      onDownloadJSON={handleDownloadJSON}
+      onExportPNG={showExportTools ? handleExportPNG : undefined}
+      onExportSVG={showExportTools ? handleExportSVG : undefined}
+      onDownloadCSV={showExportTools ? handleDownloadCSV : undefined}
+      onDownloadJSON={showExportTools ? handleDownloadJSON : undefined}
       toolbarExtra={
         <div className="flex gap-1">
           <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs"
-            onClick={() => zoom(0.75)} aria-label="Zoom in">+</button>
+            onClick={() => zoom(0.75)}>Zoom in</button>
           <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs"
-            onClick={() => zoom(1 / 0.75)} aria-label="Zoom out">−</button>
-          <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs"
-            onClick={resetZoom} aria-label="Reset zoom">Reset</button>
+            onClick={() => zoom(1 / 0.75)}>Zoom out</button>
+          <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs disabled:opacity-50"
+            onClick={resetZoom} disabled={!viewport}>Reset view</button>
         </div>
       }
       className={className}
@@ -237,26 +239,22 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
           aria-label={title ? `Scientific plot: ${title}` : 'Scientific plot'}
         />
 
-        {/* Legend Pills */}
-        <div className="flex flex-wrap gap-2 mt-2">
-          {seriesState.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => toggleSeries(s.id)}
-              className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded border transition-all ${
-                s.visible !== false ? 'border-accent bg-accent/10 text-textColor' : 'border-themeBorder opacity-50'
-              }`}
-              aria-label={`Toggle series ${s.label}`}
-              aria-pressed={s.visible !== false}
-            >
-              <span
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: s.color ?? theme.accent }}
+        <fieldset className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <legend className="mb-1 text-textColor/70">Show series</legend>
+          {seriesState.map((s, index) => (
+            <label key={s.id} className="inline-flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={s.visible !== false}
+                onChange={() => toggleSeries(s.id)}
+                className="accent-[hsl(var(--theme-accent))]"
               />
+              <span className="size-2 rounded-full"
+                style={{ backgroundColor: s.color ?? theme.palette[index % theme.palette.length] }} />
               <span>{s.label}</span>
-            </button>
+            </label>
           ))}
-        </div>
+        </fieldset>
 
         {/* Floating Tooltip */}
         {tooltip && (

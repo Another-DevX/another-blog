@@ -34,13 +34,13 @@ const lyapunovLabels = [
 ];
 const referenceTimes = Array.from({ length: 200 }, (_, i) => 200 * 100 ** (i / 199));
 
-function PhaseComparison({ entries, metadata }: Dataset<PhaseEntry>) {
+function PhaseComparison({ entries }: Dataset<PhaseEntry>) {
   const [selected, setSelected] = useState(5);
   const orbits = entries.filter(({ relativisticEnergy }) => Math.round(relativisticEnergy) === selected);
   const initial = orbits[0]?.initial;
   const series = orbits.map((orbit) => ({
     id: orbit.model,
-    label: orbit.model + ' (H = ' + orbit.h.toFixed(2) + ')',
+    label: orbit.model + ' (' + (orbit.model === 'Newtonian' ? 'H₀' : 'H') + ' = ' + orbit.h.toFixed(2) + ')',
     x: orbit.x,
     y: orbit.px,
   }));
@@ -48,7 +48,7 @@ function PhaseComparison({ entries, metadata }: Dataset<PhaseEntry>) {
   return (
     <>
       <label className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-        Relativistic energy ℰ of the shared initial state
+        Relativistic energy ℰ of the initial state
         <select value={selected} onChange={(event) => setSelected(Number(event.target.value))}
           className="rounded border border-themeBorder bg-bgColor px-2 py-1">
           <option value="5">5</option>
@@ -60,12 +60,13 @@ function PhaseComparison({ entries, metadata }: Dataset<PhaseEntry>) {
         {orbits.map((orbit) => ' ' + orbit.model + ' run ends at T = ' + orbit.timeEnd + '.')}
       </p>}
       <ScientificPlot key={selected} series={series} xAxis={phaseX} yAxis={phaseY}
-        sampling="discrete" metadata={metadata} title="Phase portraits from the same initial state" />
+        showExportTools={false} title="Newtonian and relativistic phase portraits"
+        subtitle="Choose an energy to compare both models at the same initial position and momentum." />
     </>
   );
 }
 
-function LyapunovComparison({ entries, metadata }: Dataset<LyapunovEntry>) {
+function LyapunovComparison({ entries }: Dataset<LyapunovEntry>) {
   const series = entries.map((entry, index) => ({
     id: String(index),
     label: lyapunovLabels[index] ?? entry.label,
@@ -81,8 +82,9 @@ function LyapunovComparison({ entries, metadata }: Dataset<LyapunovEntry>) {
           { id: 'reference', label: '0.7 ln(T)/T', x: referenceTimes,
             y: referenceTimes.map((time) => 0.7 * Math.log(time) / time), lineDash: [3, 4] },
         ]}
-        xAxis={lyapunovX} yAxis={lyapunovY} sampling="discrete" metadata={metadata}
-        title="Finite-time Lyapunov exponents" subtitle="Log–log axes. Nonpositive estimates are omitted from the plot."
+        xAxis={lyapunovX} yAxis={lyapunovY} showExportTools={false}
+        title="Finite-time Lyapunov exponents"
+        subtitle="Select curves to compare their decay with 0.7 ln(T)/T. The log–log plot shows positive estimates."
       />
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer">Read the final values</summary>
@@ -100,28 +102,25 @@ function LyapunovComparison({ entries, metadata }: Dataset<LyapunovEntry>) {
 }
 
 export function OscillatorPlots({ kind }: { kind: 'phase' | 'lyapunov' }) {
-  const [active, setActive] = useState(false);
   const [data, setData] = useState<Dataset<PhaseEntry> | Dataset<LyapunovEntry>>();
   const [error, setError] = useState(false);
   const url = '/research/relativistic-chaos/' + (kind === 'phase' ? 'phase-portraits.json' : 'lyapunov.json');
 
   useEffect(() => {
-    if (!active) return;
     const abort = new AbortController();
     fetch(url, { signal: abort.signal })
       .then((response) => {
         if (!response.ok) throw new Error('Unavailable data');
         return response.json();
       })
-      .then(setData)
+      .then((dataset) => {
+        if (!abort.signal.aborted) setData(dataset);
+      })
       .catch(() => {
-        if (!abort.signal.aborted) {
-          setError(true);
-          setActive(false);
-        }
+        if (!abort.signal.aborted) setError(true);
       });
     return () => abort.abort();
-  }, [active, url]);
+  }, [url]);
 
   return (
     <div className="not-prose my-5 text-textColor">
@@ -132,14 +131,13 @@ export function OscillatorPlots({ kind }: { kind: 'phase' | 'lyapunov' }) {
           <LyapunovComparison {...data as Dataset<LyapunovEntry>} />
         )
       ) : (
-        <>
-          <button type="button" disabled={active} onClick={() => { setError(false); setActive(true); }}
-            className="rounded border border-themeBorder px-3 py-1.5 text-sm hover:border-accent">
-            {active ? 'Loading trajectories…' : kind === 'phase' ? 'Explore phase portraits' : 'Explore Lyapunov convergence'}
-          </button>
-          {error && <p role="status" className="mt-2 text-sm">Could not load the numerical data. Try again.</p>}
-        </>
+        <p role="status" className="text-sm text-textColor/70">
+          {error ? 'The interactive plot could not load. The figure above shows the same comparison.' : 'Loading the interactive plot…'}
+        </p>
       )}
+      <a className="cactus-link text-sm" href={url} download>
+        Download {kind === 'phase' ? 'phase portrait data' : 'Lyapunov data'} (JSON)
+      </a>
     </div>
   );
 }
