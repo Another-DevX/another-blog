@@ -62,6 +62,17 @@ export function remarkScientificMath(options?: RemarkScientificMathOptions) {
         }
 
         if (labels.length > 0) {
+          // Convert numbered multi-line environments (align, gather, equation) to starred variants
+          // so KaTeX does not inject its own per-block (1), (2) counters on unlabeled rows.
+          modifiedValue = modifiedValue.replace(
+            /\\(begin|end)\{(align|gather|equation)\}/g,
+            '\\$1{$2*}'
+          );
+
+          // Check once if the author explicitly provided a \tag{...} in this block (single-label override)
+          const explicitTagMatch =
+            labels.length === 1 ? /\\\s*tag\*?\{([^}]+)\}/.exec(originalValue) : null;
+
           for (const rawLabel of labels) {
             eqCounter++;
             const id = sanitizeEquationId(rawLabel);
@@ -69,14 +80,7 @@ export function remarkScientificMath(options?: RemarkScientificMathOptions) {
               firstId = id;
             }
 
-            // Check if explicit \tag{...} or \tag*{...} exists
-            const tagRegex = /\\\s*tag\*?\{([^}]+)\}/;
-            const tagMatch = tagRegex.exec(modifiedValue);
-
-            let tag = String(eqCounter);
-            if (tagMatch) {
-              tag = tagMatch[1];
-            }
+            const tag = explicitTagMatch ? explicitTagMatch[1] : String(eqCounter);
 
             const entry: ScientificEquationEntry = {
               label: rawLabel.trim(),
@@ -88,8 +92,11 @@ export function remarkScientificMath(options?: RemarkScientificMathOptions) {
             idMap[id] = entry;
 
             // Replace \label{rawLabel} in place
-            if (tagMatch) {
-              modifiedValue = modifiedValue.replace(new RegExp(`\\\\label\\s*\\{\\s*${escapeRegExp(rawLabel)}\\s*\\}`), '');
+            if (explicitTagMatch) {
+              modifiedValue = modifiedValue.replace(
+                new RegExp(`\\\\label\\s*\\{\\s*${escapeRegExp(rawLabel)}\\s*\\}`),
+                ''
+              );
             } else {
               modifiedValue = modifiedValue.replace(
                 new RegExp(`\\\\label\\s*\\{\\s*${escapeRegExp(rawLabel)}\\s*\\}`),
