@@ -1,0 +1,563 @@
+{
+  "id": "demo-oscillator",
+  "title": "Damped Harmonic Oscillator (Synthetic Fixture)",
+  "description": "Precomputed RK4 trajectories of the linear damped harmonic oscillator across four damping regimes (underdamped to overdamped) and two initial conditions.",
+  "sampling": "discrete",
+  "parameters": [
+    {
+      "id": "zeta",
+      "label": "Damping Ratio",
+      "symbol": "\\zeta",
+      "unit": "1",
+      "sampling": "discrete",
+      "values": [
+        0.05,
+        0.25,
+        0.7,
+        1.2
+      ],
+      "defaultValue": 0.25,
+      "description": "Dimensionless damping ratio controlling underdamped (zeta < 1) vs overdamped (zeta > 1) response."
+    }
+  ],
+  "initialConditions": [
+    {
+      "id": "ic0",
+      "label": "Displaced release (x0 = 1, v0 = 0)",
+      "values": {
+        "x0": 1,
+        "v0": 0
+      },
+      "description": "Unit displacement released from rest."
+    },
+    {
+      "id": "ic1",
+      "label": "Impulse kick (x0 = 0, v0 = 2)",
+      "values": {
+        "x0": 0,
+        "v0": 2
+      },
+      "description": "Equilibrium position with initial velocity impulse."
+    }
+  ],
+  "observables": [
+    {
+      "id": "x",
+      "label": "Displacement",
+      "symbol": "x(t)",
+      "unit": "m"
+    },
+    {
+      "id": "v",
+      "label": "Velocity",
+      "symbol": "v(t)",
+      "unit": "m/s"
+    },
+    {
+      "id": "energy",
+      "label": "Mechanical Energy",
+      "symbol": "E(t)",
+      "unit": "J"
+    }
+  ],
+  "entries": [
+    {
+      "id": "osc-zeta-0p05-ic0",
+      "params": {
+        "zeta": 0.05
+      },
+      "initialConditionId": "ic0",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-0p05-ic0.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-0p05-ic1",
+      "params": {
+        "zeta": 0.05
+      },
+      "initialConditionId": "ic1",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-0p05-ic1.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-0p25-ic0",
+      "params": {
+        "zeta": 0.25
+      },
+      "initialConditionId": "ic0",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-0p25-ic0.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-0p25-ic1",
+      "params": {
+        "zeta": 0.25
+      },
+      "initialConditionId": "ic1",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-0p25-ic1.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-0p70-ic0",
+      "params": {
+        "zeta": 0.7
+      },
+      "initialConditionId": "ic0",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-0p70-ic0.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-0p70-ic1",
+      "params": {
+        "zeta": 0.7
+      },
+      "initialConditionId": "ic1",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-0p70-ic1.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-1p20-ic0",
+      "params": {
+        "zeta": 1.2
+      },
+      "initialConditionId": "ic0",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-1p20-ic0.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    },
+    {
+      "id": "osc-zeta-1p20-ic1",
+      "params": {
+        "zeta": 1.2
+      },
+      "initialConditionId": "ic1",
+      "binaryUrl": "/datasets/demo-oscillator/zeta-1p20-ic1.bin",
+      "byteLength": 9616,
+      "fields": {
+        "x": {
+          "name": "x",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 0,
+          "length": 601,
+          "unit": "m",
+          "symbol": "x(t)",
+          "label": "Displacement"
+        },
+        "v": {
+          "name": "v",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 2404,
+          "length": 601,
+          "unit": "m/s",
+          "symbol": "v(t)",
+          "label": "Velocity"
+        },
+        "t": {
+          "name": "t",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 4808,
+          "length": 601,
+          "unit": "s",
+          "symbol": "t",
+          "label": "Time"
+        },
+        "energy": {
+          "name": "energy",
+          "dtype": "float32",
+          "shape": [
+            601
+          ],
+          "offset": 7212,
+          "length": 601,
+          "unit": "J",
+          "symbol": "E(t)",
+          "label": "Mechanical Energy"
+        }
+      },
+      "sampling": "discrete"
+    }
+  ],
+  "metadata": {
+    "numericalMethod": "Classical 4th-order Runge-Kutta (RK4), fixed step",
+    "timeResolution": "dt = 0.02 s, T = 12.0 s (601 samples)",
+    "tolerances": {
+      "dt": 0.02,
+      "omega0": 2
+    },
+    "version": "1.0.0",
+    "provenance": "Synthetic demonstration fixture generated by scripts/datasets/generate_demo.mjs",
+    "units": {
+      "t": "s",
+      "x": "m",
+      "v": "m/s",
+      "energy": "J",
+      "zeta": "1"
+    },
+    "generatedAt": "2026-01-15T00:00:00.000Z"
+  }
+}
