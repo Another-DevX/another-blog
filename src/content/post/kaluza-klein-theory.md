@@ -3,7 +3,6 @@ title: 'Kaluza–Klein Theory: Gravitation and Electromagnetism'
 description: 'A research note deriving the geometric origin of gauge invariance and the source-free Maxwell equations in classical Kaluza–Klein theory.'
 publishDate: '2026-12-10'
 tags: ['Physics', 'General Relativity', 'Differential Geometry', 'Electromagnetism']
-draft: true
 ---
 
 **Geometric Unification of Gravitation and Electromagnetism: Kaluza–Klein Theory**

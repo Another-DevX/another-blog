@@ -3,7 +3,6 @@ title: 'Relativistic Chaos in the Anisotropic Harmonic Oscillator'
 description: 'A research note on relativistic coupling, Poincaré sections, and Lyapunov exponents in the anisotropic harmonic oscillator.'
 publishDate: '2026-12-10'
 tags: ['Physics', 'Special Relativity', 'Dynamical Systems', 'Numerical Methods']
-draft: true
 ---
 
 **Chaos Induced by Special Relativity in the Anisotropic Harmonic Oscillator**
