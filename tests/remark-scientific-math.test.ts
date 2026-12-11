@@ -46,13 +46,14 @@ test('remarkScientificMath processes math labels and refs', () => {
 
   processor(tree, file);
 
-  // Check math value got preamble and tag replacement
-  const mathNode = tree.children[0] as any;
+  // Check math wrapper got anchor id and inner math node got preamble and tag replacement
+  const wrapperNode = tree.children[0] as any;
+  assert.strictEqual(wrapperNode.data.hProperties.id, 'eq-einstein');
+  assert.deepStrictEqual(wrapperNode.data.hProperties.className, ['eq-anchor']);
+  const mathNode = wrapperNode.children[0] as any;
   assert.ok(mathNode.value.includes('\\def\\foo{bar}'));
   assert.ok(mathNode.value.includes('\\def\\baz{qux}'));
   assert.ok(mathNode.value.includes('\\tag{1}'));
-  assert.strictEqual(mathNode.data.hProperties.id, 'eq-einstein');
-  assert.deepStrictEqual(mathNode.data.hProperties.className, ['eq-anchor']);
 
   // Check equation map
   const eqMap = (file.data as any).scientificEquations;

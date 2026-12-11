@@ -2,6 +2,9 @@
 import { render, type CollectionEntry } from 'astro:content';
 import TOC from '../components/blog/TOC.astro';
 import Masthead from '../components/blog/Masthead.astro';
+import ResearchResources from '../components/scientific/resources/ResearchResources.astro';
+import Bibliography from '../components/scientific/bibliography/Bibliography.astro';
+import type { ResolvedBibEntry } from '../utils/bibliography/types';
 import PageLayout from './PageLayout.astro';
 import { GITHUB_REPO } from '../consts';
 
@@ -32,6 +35,9 @@ const readingTime =
   typeof remarkPluginFrontmatter?.readingTime === 'string'
     ? remarkPluginFrontmatter.readingTime
     : undefined;
+const resolvedBibliography = Array.isArray(remarkPluginFrontmatter?.resolvedBibliography)
+  ? (remarkPluginFrontmatter.resolvedBibliography as ResolvedBibEntry[])
+  : [];
 ---
 
 <PageLayout
@@ -66,96 +72,23 @@ const readingTime =
     }
     <article class='flex-grow break-words' data-pagefind-body>
       <div id='blog-hero'><Masthead content={post} readingTime={readingTime} /></div>
+      {
+        Astro.slots.has('resources') ? (
+          <slot name='resources' />
+        ) : resources ? (
+          <ResearchResources {...resources} compact={true} class='mt-6' />
+        ) : null
+      }
       <div
         class='prose prose-cactus mt-12 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent'
       >
         <slot />
       </div>
 
-      <!-- Stage 2 integration hook: wire ResearchResources.astro here or via named slot="resources" -->
       {
-        Astro.slots.has('resources') ? (
-          <slot name='resources' />
-        ) : resources &&
-          (resources.pdf ||
-            resources.repo ||
-            resources.notebook ||
-            resources.dataset ||
-            resources.reproductionScripts ||
-            resources.supplementary ||
-            (resources.externalRefs && resources.externalRefs.length > 0) ||
-            resources.license ||
-            (resources.versionHistory && resources.versionHistory.length > 0)) ? (
-          <section
-            aria-label='Research resources'
-            class='mt-10 rounded-sm border border-themeBorder bg-surface p-5 font-mono text-xs'
-          >
-            <h2 class='mb-3 font-semibold text-textColor'>Research Resources</h2>
-            <ul class='flex flex-wrap gap-x-4 gap-y-2'>
-              {resources.pdf && (
-                <li>
-                  <a href={resources.pdf} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    PDF
-                  </a>
-                </li>
-              )}
-              {resources.repo && (
-                <li>
-                  <a href={resources.repo} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    Code Repo
-                  </a>
-                </li>
-              )}
-              {resources.notebook && (
-                <li>
-                  <a href={resources.notebook} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    Notebook
-                  </a>
-                </li>
-              )}
-              {resources.dataset && (
-                <li>
-                  <a href={resources.dataset} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    Dataset
-                  </a>
-                </li>
-              )}
-              {resources.reproductionScripts && (
-                <li>
-                  <a href={resources.reproductionScripts} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    Reproduction Scripts
-                  </a>
-                </li>
-              )}
-              {resources.supplementary && (
-                <li>
-                  <a href={resources.supplementary} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    Supplementary
-                  </a>
-                </li>
-              )}
-              {resources.externalRefs?.map((ref) => (
-                <li>
-                  <a href={ref.url} class='cactus-link' target='_blank' rel='noopener noreferrer'>
-                    {ref.label}
-                  </a>
-                </li>
-              ))}
-              {resources.license && <li>License: {resources.license}</li>}
-            </ul>
-            {resources.versionHistory && resources.versionHistory.length > 0 && (
-              <div class='mt-3 border-t border-themeBorder pt-2 text-textColor/75'>
-                <span class='font-semibold text-textColor'>Version History:</span>{' '}
-                {resources.versionHistory.map((v, i) => (
-                  <span>
-                    {v.version} ({v.date}){v.notes ? ` — ${v.notes}` : ''}
-                    {i < resources.versionHistory!.length - 1 ? '; ' : ''}
-                  </span>
-                ))}
-              </div>
-            )}
-          </section>
-        ) : null
+        resolvedBibliography.length > 0 && (
+          <Bibliography resolvedBibliography={resolvedBibliography} />
+        )
       }
 
       {

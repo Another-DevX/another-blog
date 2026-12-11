@@ -9,6 +9,10 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import remarkDirective from 'remark-directive'; /* Handle ::: directives as nodes */
 import { remarkAdmonitions } from './src/plugins/remark-admonitions'; /* Add admonitions */
 import { remarkReadingTime } from './src/plugins/remark-reading-time';
+import { remarkScientificMath } from './src/plugins/remark-scientific-math';
+import { remarkCitations } from './src/plugins/remark-citations';
+import { rehypeScientificRefs } from './src/plugins/rehype-scientific-refs';
+import { katexConfig } from './src/utils/math/macros';
 import robotsTxt from 'astro-robots-txt';
 
 import expressiveCode from 'astro-expressive-code';
@@ -44,32 +48,26 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [
       remarkMath,
+      remarkScientificMath,
       remarkReadingTime,
       remarkDirective,
       remarkAdmonitions,
+      remarkCitations,
     ],
     rehypePlugins: [
-      [
-        rehypeKatex,
-        {
-          strict: false,
-          trust: (context: { command: string }) =>
-            context.command === '\\htmlId' ||
-            context.command === '\\htmlClass' ||
-            context.command === '\\href',
-        },
-      ],
+      [rehypeKatex, katexConfig()],
       rehypeSlug,
       rehypeAutolinkHeadings,
+      rehypeScientificRefs,
     ],
   },
   output: 'static',
 });
 
-function rawFonts(ext: string[]) {
+function rawFonts(ext) {
   return {
     name: 'vite-plugin-raw-fonts',
-    transform(_: unknown, id: string) {
+    transform(_, id) {
       if (ext.some((e) => id.endsWith(e))) {
         const buffer = fs.readFileSync(id);
         return {
