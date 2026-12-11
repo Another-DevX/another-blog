@@ -247,22 +247,18 @@
   border-radius: 3px;
 }
 
-/* Wide / full-bleed breakout containers for scientific figures, tables & plots */
-.scientific-wide {
+/* Wide / full-width containers for scientific figures, tables & plots (never collide with right TOC) */
+.scientific-wide,
+.scientific-full {
   width: 100%;
-  max-width: none;
+  max-width: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
 }
 
-@media (min-width: 1024px) {
-  .scientific-wide {
-    width: min(56rem, calc(100vw - 4rem));
-    margin-inline: calc((100% - min(56rem, calc(100vw - 4rem))) / 2);
-  }
-
-  .scientific-full {
-    width: min(72rem, calc(100vw - 3rem));
-    margin-inline: calc((100% - min(72rem, calc(100vw - 3rem))) / 2);
-  }
+.sci-figure,
+.sci-figure img {
+  max-width: 100%;
 }
 
 /* Light/dark scientific figure variants (never invert scientific color maps) */
