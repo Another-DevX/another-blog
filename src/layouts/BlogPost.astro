@@ -2,6 +2,9 @@
 import { render, type CollectionEntry } from 'astro:content';
 import TOC from '../components/blog/TOC.astro';
 import Masthead from '../components/blog/Masthead.astro';
+import ResearchResources from '../components/scientific/resources/ResearchResources.astro';
+import Bibliography from '../components/scientific/bibliography/Bibliography.astro';
+import type { ResolvedBibEntry } from '../utils/bibliography/types';
 import PageLayout from './PageLayout.astro';
 import { GITHUB_REPO } from '../consts';
 
@@ -10,21 +13,52 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { ogImage, title, description, updatedDate, publishDate } = post.data;
+const {
+  ogImage,
+  title,
+  description,
+  updatedDate,
+  publishDate,
+  postType,
+  authors,
+  tags,
+  doi,
+  license,
+  version,
+  tocMaxDepth,
+  resources,
+} = post.data;
 const socialImage = ogImage ?? `/og-image/${post.id}.png`;
-const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
+
 const { headings, remarkPluginFrontmatter } = await render(post);
-const readingTime = remarkPluginFrontmatter?.readingTime as string | undefined;
-const sourcePath = post.filePath ?? `src/content/post/${post.id}.md`;
-const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(sourcePath)}`;
+const readingTime =
+  typeof remarkPluginFrontmatter?.readingTime === 'string'
+    ? remarkPluginFrontmatter.readingTime
+    : undefined;
+const resolvedBibliography = Array.isArray(remarkPluginFrontmatter?.resolvedBibliography)
+  ? (remarkPluginFrontmatter.resolvedBibliography as ResolvedBibEntry[])
+  : [];
+
+const normalizedFilePath = post.filePath
+  ? post.filePath.replace(/^\/+/, '')
+  : `src/content/post/${post.id}.md`;
+const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
 ---
 
 <PageLayout
   meta={{
-    articleDate,
+    articleDate: publishDate.toISOString(),
+    updatedDate: updatedDate?.toISOString(),
     description,
     ogImage: socialImage,
     title,
+    postType,
+    authors,
+    tags,
+    pdfUrl: resources?.pdf,
+    doi,
+    license: license ?? resources?.license,
+    version,
   }}
 >
   <div class='gap-x-10 lg:flex lg:items-start'>
@@ -37,6 +71,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(sourcePath)}`;
             text: title,
           }}
           headings={headings}
+          maxHeadingLevel={tocMaxDepth}
         />
       )
     }
@@ -44,11 +79,25 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(sourcePath)}`;
       <div id='blog-hero'>
         <Masthead content={post} readingTime={readingTime} />
       </div>
+      {
+        Astro.slots.has('resources') ? (
+          <slot name='resources' />
+        ) : resources ? (
+          <ResearchResources {...resources} compact={true} class='mt-6' />
+        ) : null
+      }
       <div
         class='prose prose-cactus mt-10 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent'
       >
         <slot />
       </div>
+
+      {
+        resolvedBibliography.length > 0 && (
+          <Bibliography resolvedBibliography={resolvedBibliography} />
+        )
+      }
+
       <footer class='mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-themeBorder pt-6 font-mono text-xs'>
         <a class='cactus-link text-textColor/75 hover:text-accent' href='/posts/'>
           ← Back to all notes
@@ -56,7 +105,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(sourcePath)}`;
         <a
           class='cactus-link text-accent'
           href={editUrl}
-          rel='noreferrer'
+          rel='noopener noreferrer'
           target='_blank'
         >
           Suggest an edit on GitHub ↗
@@ -100,7 +149,11 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(sourcePath)}`;
     }
 
     scrollBtn.addEventListener('click', () => {
-      document.documentElement.scrollTo({ behavior: 'smooth', top: 0 });
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.documentElement.scrollTo({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        top: 0,
+      });
     });
 
     const observer = new IntersectionObserver(callback);

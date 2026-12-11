@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check",
+    "test": "node --import tsx --test tests/**/*.test.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.2",
@@ -30,6 +32,7 @@
     "reading-time": "^1.5.0",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-katex": "^7.0.1",
+    "rehype-mathjax": "^7.1.0",
     "rehype-parse": "^9.0.1",
     "rehype-slug": "^6.0.0",
     "remark-admonitions": "^1.2.1",

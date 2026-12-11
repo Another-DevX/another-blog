@@ -1,0 +1,16 @@
+---
+export interface Props {
+  id: string;
+  label?: string;
+  prefix?: boolean;
+  class?: string;
+}
+
+const { id, label, prefix, class: className } = Astro.props;
+---
+<a
+  href={`#${id}`}
+  class:list={['sci-ref', className]}
+  data-sci-ref={id}
+  data-sci-prefix={prefix === false ? 'false' : undefined}
+><slot>{label ?? id}</slot></a>

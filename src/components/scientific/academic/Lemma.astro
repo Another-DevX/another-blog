@@ -1,0 +1,18 @@
+---
+import AcademicBlock from './AcademicBlock.astro';
+
+export interface Props {
+  id?: string;
+  title?: string;
+  number?: string | number;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const props = Astro.props;
+---
+<AcademicBlock kind="lemma" {...props}>
+  <slot />
+</AcademicBlock>

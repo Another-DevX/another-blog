@@ -6,11 +6,12 @@ import TOCHeading from './TOCHeading.astro';
 interface Props {
   title: MarkdownHeading;
   headings: MarkdownHeading[];
+  maxHeadingLevel?: number | undefined;
 }
 
-const { headings, title } = Astro.props;
+const { headings, title, maxHeadingLevel } = Astro.props;
 
-const toc = generateToc([title, ...headings]);
+const toc = generateToc([title, ...headings], { maxHeadingLevel: maxHeadingLevel ?? 4 });
 ---
 
 <aside class='sticky top-20 order-2 -me-32 hidden basis-64 lg:block'>
@@ -33,6 +34,11 @@ const toc = generateToc([title, ...headings]);
   const scrollBar = document.querySelector<HTMLDivElement>('.scroll-progress-bar');
 
   if (tocLinks.length > 0) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (scrollBar && prefersReducedMotion) {
+      scrollBar.style.transition = 'none';
+    }
+
     const linkById = new Map<string, HTMLAnchorElement>();
     for (const link of tocLinks) {
       const href = link.getAttribute('href');
@@ -43,7 +49,7 @@ const toc = generateToc([title, ...headings]);
 
     const headings = Array.from(
       document.querySelectorAll<HTMLElement>(
-        'article h1[id], article h2[id], article h3[id], article h4[id]'
+        'article h1[id], article h2[id], article h3[id], article h4[id], article h5[id], article h6[id]'
       )
     ).filter((heading) => {
       const id = heading.getAttribute('id');

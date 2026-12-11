@@ -13,15 +13,16 @@ interface Props {
 	wide?: boolean;
 }
 
-const {
-	meta: { articleDate, description = siteConfig.description, ogImage, title },
-	wide = false,
-} = Astro.props;
+const { meta, wide = false } = Astro.props;
+const resolvedMeta: SiteMeta = {
+  ...meta,
+  description: meta.description ?? siteConfig.description,
+};
 ---
 
 <html class="scroll-smooth" lang={siteConfig.lang}>
 	<head>
-		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
+		<BaseHead {...resolvedMeta} />
 	</head>
 	<body
 		class:list={[
