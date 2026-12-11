@@ -7,7 +7,6 @@ coverImage:
   src: '../../assets/covers/privacy-protocols.webp'
   srcLight: '../../assets/covers/privacy-protocols-light.webp'
   alt: 'A Merkle tree with one highlighted path and a ring around a group of leaves.'
-ogImage: '/images/merkle_tree.jpg'
 ---
 
 For this post, we would analize the current version of Privacy Pools and the first version of Tornado Cash

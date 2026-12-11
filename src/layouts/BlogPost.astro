@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import TOC from '../components/blog/TOC.astro';
 import Masthead from '../components/blog/Masthead.astro';
@@ -14,6 +15,7 @@ interface Props {
 
 const { post } = Astro.props;
 const {
+  coverImage,
   ogImage,
   title,
   description,
@@ -28,7 +30,37 @@ const {
   tocMaxDepth,
   resources,
 } = post.data;
-const socialImage = ogImage ?? `/og-image/${post.id}.png`;
+// Social previews: use the post cover (cropped to the 1200x630 card size) so
+// shared links show the artwork plus `og:description`. Explicit `ogImage` is
+// kept as an override for posts without a cover.
+const SOCIAL_IMAGE_WIDTH = 1200;
+const SOCIAL_IMAGE_HEIGHT = 630;
+
+let socialImage = ogImage;
+let socialImageAlt: string | undefined;
+let socialImageWidth: number | undefined;
+let socialImageHeight: number | undefined;
+
+if (coverImage) {
+  const optimized = await getImage({
+    src: coverImage.src,
+    width: SOCIAL_IMAGE_WIDTH,
+    height: SOCIAL_IMAGE_HEIGHT,
+    fit: 'cover',
+    format: 'jpeg',
+    quality: 82,
+  });
+  socialImage = optimized.src;
+  socialImageAlt = coverImage.alt;
+  socialImageWidth = SOCIAL_IMAGE_WIDTH;
+  socialImageHeight = SOCIAL_IMAGE_HEIGHT;
+} else if (!socialImage) {
+  socialImage = '/social-card.png';
+  socialImageWidth = SOCIAL_IMAGE_WIDTH;
+  socialImageHeight = SOCIAL_IMAGE_HEIGHT;
+} else {
+  socialImageAlt = description;
+}
 
 const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime =
@@ -52,6 +84,9 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
     updatedDate: updatedDate?.toISOString(),
     description,
     ogImage: socialImage,
+    ogImageAlt: socialImageAlt,
+    ogImageWidth: socialImageWidth,
+    ogImageHeight: socialImageHeight,
     title,
     postType,
     authors,

@@ -60,6 +60,9 @@ export interface SiteMeta {
 	updatedDate?: string | undefined;
 	description?: string;
 	ogImage?: string | undefined;
+	ogImageAlt?: string | undefined;
+	ogImageWidth?: number | undefined;
+	ogImageHeight?: number | undefined;
 	title: string;
 	postType?: PostType | undefined;
 	authors?: PostAuthor[] | undefined;

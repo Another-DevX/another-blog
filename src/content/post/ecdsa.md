@@ -7,7 +7,6 @@ coverImage:
   src: '../../assets/covers/ecdsa.webp'
   srcLight: '../../assets/covers/ecdsa-light.webp'
   alt: 'An elliptic curve, a secant through three points, and a dashed line to the reflected point.'
-ogImage: '/images/ECDSA.png'
 ---
 
 An elliptic curve over a **finite field** $\mathbb{F}_{p}$ is defined by the **Weierstrass standard equation:**
