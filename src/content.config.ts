@@ -1,13 +1,42 @@
 import { glob } from 'astro/loaders';
 import { defineCollection, z } from 'astro:content';
 
-
 function removeDupsAndLowerCase(array: string[]) {
 	return [...new Set(array.map((str) => str.toLowerCase()))];
 }
 
 const baseSchema = z.object({
-	title: z.string().max(60),
+	title: z.string().max(160),
+});
+
+const authorSchema = z.object({
+	name: z.string(),
+	affiliation: z.string().optional(),
+	orcid: z.string().optional(),
+	url: z.string().url().optional(),
+});
+
+const resourceLinkSchema = z.object({
+	label: z.string(),
+	url: z.string(),
+});
+
+const versionEntrySchema = z.object({
+	version: z.string(),
+	date: z.string(),
+	notes: z.string().optional(),
+});
+
+const resourcesSchema = z.object({
+	pdf: z.string().optional(),
+	repo: z.string().url().optional(),
+	notebook: z.string().optional(),
+	dataset: z.string().optional(),
+	reproductionScripts: z.string().optional(),
+	supplementary: z.string().optional(),
+	externalRefs: z.array(resourceLinkSchema).optional(),
+	license: z.string().optional(),
+	versionHistory: z.array(versionEntrySchema).optional(),
 });
 
 const post = defineCollection({
@@ -33,6 +62,20 @@ const post = defineCollection({
 				.string()
 				.optional()
 				.transform((str) => (str ? new Date(str) : undefined)),
+			// Optional scientific publication metadata (strictly backward compatible)
+			postType: z
+				.enum(['article', 'research-note', 'tutorial', 'experiment', 'technical-note'])
+				.optional(),
+			status: z.enum(['draft', 'exploratory', 'completed']).optional(),
+			authors: z.array(authorSchema).optional(),
+			version: z.string().optional(),
+			peerReviewed: z.union([z.boolean(), z.string()]).optional(),
+			license: z.string().optional(),
+			doi: z.string().optional(),
+			bibliography: z.string().optional(),
+			mathMacros: z.record(z.string(), z.string()).optional(),
+			tocMaxDepth: z.number().int().min(2).max(6).optional(),
+			resources: resourcesSchema.optional(),
 		}),
 });
 

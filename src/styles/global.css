@@ -138,3 +138,188 @@
   margin-bottom: 0.375em;
   color: var(--h6-color) !important;
 }
+
+/* ============================================================================
+   Scientific Infrastructure Styles (Cactus-coherent, minimalist)
+   ============================================================================ */
+
+/* Display math: horizontal scrolling on narrow viewports + consistent numbering */
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0.25rem;
+  margin: 1.25rem 0;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.prose .katex-display .tag {
+  color: hsl(var(--theme-text) / 0.7);
+  font-size: 0.875em;
+}
+
+.prose .katex {
+  color: hsl(var(--theme-text));
+}
+
+/* Cross-reference links and target highlight */
+.sci-ref,
+.eq-ref,
+.cite-ref {
+  color: hsl(var(--theme-link));
+  text-decoration: none;
+  border-bottom: 1px dotted hsl(var(--theme-link) / 0.5);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.sci-ref:hover,
+.eq-ref:hover,
+.cite-ref:hover {
+  color: hsl(var(--theme-accent));
+  border-bottom-color: hsl(var(--theme-accent));
+}
+
+.sci-target-highlight:target,
+.academic-block:target,
+.sci-figure:target,
+.sci-table:target,
+.bib-entry:target,
+.eq-anchor:target {
+  scroll-margin-top: 5rem;
+  outline: 2px solid hsl(var(--theme-accent) / 0.45);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Wide / full-bleed breakout containers for scientific figures, tables & plots */
+.scientific-wide {
+  width: 100%;
+  max-width: none;
+}
+
+@media (min-width: 1024px) {
+  .scientific-wide {
+    width: min(56rem, calc(100vw - 4rem));
+    margin-inline: calc((100% - min(56rem, calc(100vw - 4rem))) / 2);
+  }
+
+  .scientific-full {
+    width: min(72rem, calc(100vw - 3rem));
+    margin-inline: calc((100% - min(72rem, calc(100vw - 3rem))) / 2);
+  }
+}
+
+/* Light/dark scientific figure variants (never invert scientific color maps) */
+.sci-figure-img-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .sci-figure-img-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .sci-figure-img-dark {
+  display: block;
+}
+
+/* Minimalist academic environments */
+.academic-block {
+  margin: 1.5rem 0;
+  padding: 0.75rem 0 0.75rem 1rem;
+  border-inline-start: 2px solid hsl(var(--theme-border));
+}
+
+.academic-block--theorem,
+.academic-block--proposition,
+.academic-block--lemma,
+.academic-block--corollary {
+  border-inline-start-color: hsl(var(--theme-accent) / 0.75);
+}
+
+.academic-block--definition,
+.academic-block--assumption {
+  border-inline-start-color: hsl(var(--theme-link) / 0.75);
+}
+
+.academic-block--proof {
+  border-inline-start-style: dashed;
+}
+
+.academic-block-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+.academic-block-label {
+  font-weight: 700;
+  color: hsl(var(--theme-accent-2));
+}
+
+.academic-block-title {
+  font-style: italic;
+  color: hsl(var(--theme-text) / 0.85);
+}
+
+.academic-block-anchor {
+  margin-inline-start: auto;
+  opacity: 0;
+  font-size: 0.8rem;
+  text-decoration: none;
+  color: hsl(var(--theme-text) / 0.5);
+  transition: opacity 150ms ease;
+}
+
+.academic-block:hover .academic-block-anchor,
+.academic-block-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Booktabs-style scientific tables */
+.sci-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.5rem 0;
+}
+
+.sci-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid hsl(var(--theme-text) / 0.8);
+  border-bottom: 2px solid hsl(var(--theme-text) / 0.8);
+}
+
+.sci-table thead th {
+  border-bottom: 1px solid hsl(var(--theme-text) / 0.5);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.sci-table tbody td {
+  padding: 0.45rem 0.75rem;
+  border: none;
+}
+
+.sci-table tbody tr:hover {
+  background-color: hsl(var(--theme-surface));
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
