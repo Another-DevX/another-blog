@@ -11,10 +11,10 @@ const { projects } = Astro.props;
 
 	<featured-projects-carousel class="block" data-count={projects.length} data-revealed="false">
 	<div class="featured-projects-viewport relative">
-	<div class="featured-projects-content transition-[filter] duration-500">
+	<div class="featured-projects-content">
 	<div
 		id="featured-projects-track"
-		class="featured-projects-track -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 transition-[filter] duration-500"
+		class="featured-projects-track -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2"
 		aria-label="Featured projects carousel"
 		tabindex="0"
 	>
@@ -37,30 +37,99 @@ const { projects } = Astro.props;
 		</div>
 	</div>
 		<div class="featured-projects-reveal absolute inset-0 z-10 flex items-center justify-center overflow-hidden rounded-sm transition-opacity duration-500">
-			<button class="featured-projects-reveal-button group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/50 bg-surface/65 px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-textColor shadow-md ring-1 ring-black/5 backdrop-blur-xl transition hover:bg-surface/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/10 dark:ring-white/10" type="button" aria-controls="featured-projects-track">
-				<span>There’s more below</span>
-				<svg aria-hidden="true" class="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" viewBox="0 0 20 20" fill="none">
-					<path d="M10 3.5v12m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-				</svg>
-			</button>
+			<div class="flex flex-col items-center gap-3 text-center">
+				<p class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">There’s more below</p>
+				<button class="featured-projects-reveal-button group inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm border border-themeBorder bg-surface px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-textColor shadow-sm transition-colors hover:border-accent hover:bg-accent/5 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" type="button" aria-controls="featured-projects-track">
+					<span>Gotcha!</span>
+					<svg aria-hidden="true" class="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" viewBox="0 0 20 20" fill="none">
+						<path d="M10 3.5v12m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+					</svg>
+				</button>
+			</div>
 		</div>
 	</div>
 </featured-projects-carousel>
 
 <script>
 	class FeaturedProjectsCarousel extends HTMLElement {
+		started = false;
+		cleanup?: () => void;
+
 		connectedCallback() {
+			if (this.started) return;
 			const track = this.querySelector<HTMLElement>(".featured-projects-track");
 			const slides = [...this.querySelectorAll<HTMLElement>(".featured-projects-slide")];
 			const dots = [...this.querySelectorAll<HTMLElement>(".featured-projects-dots span")];
 			const previous = this.querySelector<HTMLButtonElement>(".carousel-prev");
 			const next = this.querySelector<HTMLButtonElement>(".carousel-next");
 			const reveal = this.querySelector<HTMLButtonElement>(".featured-projects-reveal-button");
-			if (!track || !slides.length || !previous || !next) return;
-			reveal?.addEventListener("click", () => {
+			if (!track || !slides.length || !previous || !next || !reveal) return;
+
+			this.started = true;
+			const isRevealed = () => this.dataset.revealed === "true";
+			const nextSection = document.querySelector<HTMLElement>("#more-below");
+
+			let scrollFrame = 0;
+			const onScroll = () => {
+				if (scrollFrame) return;
+				scrollFrame = requestAnimationFrame(() => {
+					scrollFrame = 0;
+					updateReveal();
+				});
+			};
+
+			const revealCarousel = (focusTrack = false) => {
+				if (isRevealed()) return;
 				this.dataset.revealed = "true";
-				track.focus({ preventScroll: true });
-			});
+				window.removeEventListener("scroll", onScroll);
+				if (focusTrack) track.focus({ preventScroll: true });
+			};
+
+			// 0 = fully veiled, 1 = fully clear. The blur fades out between the moment
+			// the carousel starts leaving the viewport and the moment the next section
+			// becomes visible, so it is gone as soon as there is something to read below.
+			const updateReveal = () => {
+				if (isRevealed()) return;
+				const viewport = window.innerHeight || 1;
+				const scroll = window.scrollY;
+				const rect = this.getBoundingClientRect();
+				const nextRect = nextSection?.getBoundingClientRect();
+
+				// The next section is already on screen (or there is nothing else to
+				// scroll to): the carousel must not stay veiled.
+				const doc = document.documentElement;
+				const atPageEnd = scroll + viewport >= doc.scrollHeight - 4;
+				const nextVisible = !!nextRect && nextRect.top <= viewport;
+
+				const start = Math.max(0, rect.bottom + scroll - viewport);
+				const nextTop = (nextRect?.top ?? rect.bottom) + scroll;
+				const end = nextTop - viewport * 0.99;
+				const span = end - start;
+
+				let progress = 1;
+				if (!nextVisible && !atPageEnd && span > 0) {
+					progress = (scroll - start) / span;
+				}
+
+				progress = Math.min(1, Math.max(0, progress));
+				this.style.setProperty("--reveal-progress", progress.toFixed(3));
+				if (progress >= 0.999) revealCarousel();
+			};
+
+			reveal.addEventListener("click", () => revealCarousel(true));
+			window.addEventListener("scroll", onScroll, { passive: true });
+
+			// Fonts, images and restored scroll positions settle after the element is
+			// connected, so re-evaluate instead of trusting only the first measurement.
+			const refresh = () => {
+				if (this.isConnected) onScroll();
+			};
+			window.addEventListener("load", refresh);
+			document.fonts?.ready.then(refresh);
+			const layoutObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refresh) : undefined;
+			layoutObserver?.observe(document.body);
+
+			updateReveal();
 
 			let activeIndex = 0;
 			const update = () => {
@@ -82,12 +151,32 @@ const { projects } = Astro.props;
 			previous.addEventListener("click", () => goTo(activeIndex - 1));
 			next.addEventListener("click", () => goTo(activeIndex + 1));
 			track.addEventListener("scroll", update, { passive: true });
-			window.addEventListener("resize", update);
+
+			const onResize = () => {
+				update();
+				updateReveal();
+			};
+			window.addEventListener("resize", onResize);
+			const cleanup = () => {
+				window.removeEventListener("scroll", onScroll);
+				window.removeEventListener("resize", onResize);
+				window.removeEventListener("load", refresh);
+				layoutObserver?.disconnect();
+				if (scrollFrame) cancelAnimationFrame(scrollFrame);
+				this.started = false;
+			};
+			this.cleanup = cleanup;
 			update();
+		}
+
+		disconnectedCallback() {
+			this.cleanup?.();
 		}
 	}
 
-	customElements.define("featured-projects-carousel", FeaturedProjectsCarousel);
+	if (!customElements.get("featured-projects-carousel")) {
+		customElements.define("featured-projects-carousel", FeaturedProjectsCarousel);
+	}
 </script>
 
 <style>
@@ -102,7 +191,8 @@ const { projects } = Astro.props;
 	}
 
 	featured-projects-carousel[data-revealed="false"] .featured-projects-content {
-		filter: blur(8px);
+		filter: blur(calc(8px * (1 - var(--reveal-progress, 0))));
+		will-change: filter;
 		user-select: none;
 	}
 
@@ -111,9 +201,29 @@ const { projects } = Astro.props;
 		pointer-events: none;
 	}
 
+	featured-projects-carousel[data-revealed="true"] .featured-projects-content {
+		filter: none;
+		transition: filter 450ms ease;
+	}
+
+	/* The veil must disappear completely, otherwise its own backdrop blur keeps
+	   the carousel looking unfocused after the reveal. */
 	featured-projects-carousel[data-revealed="true"] .featured-projects-reveal {
-		opacity: 0;
 		pointer-events: none;
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 450ms ease, visibility 0s linear 450ms;
+	}
+
+	featured-projects-carousel[data-revealed="false"] .featured-projects-reveal {
+		background: linear-gradient(135deg, hsl(var(--theme-surface) / calc(0.2 * (1 - var(--reveal-progress, 0)))), hsl(var(--theme-bg) / calc(0.42 * (1 - var(--reveal-progress, 0)))));
+		backdrop-filter: blur(calc(2px * (1 - var(--reveal-progress, 0)))) saturate(125%);
+		-webkit-backdrop-filter: blur(calc(2px * (1 - var(--reveal-progress, 0)))) saturate(125%);
+	}
+
+	featured-projects-carousel[data-revealed="true"] .featured-projects-reveal-button {
+		opacity: 0;
+		transition: opacity 200ms ease;
 	}
 
 	.featured-projects-track::-webkit-scrollbar {
