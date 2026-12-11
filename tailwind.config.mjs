@@ -45,6 +45,7 @@ export default {
         surface: 'hsl(var(--theme-surface) / <alpha-value>)',
         themeBorder: 'hsl(var(--theme-border) / <alpha-value>)',
         textColor: 'hsl(var(--theme-text) / <alpha-value>)',
+        muted: 'hsl(var(--theme-muted) / <alpha-value>)',
         h2Color: 'var(--h2-color)',
         h3Color: 'var(--h3-color)',
         h4Color: 'var(--h4-color)',

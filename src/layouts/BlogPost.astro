@@ -46,6 +46,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
 ---
 
 <PageLayout
+  article
   meta={{
     articleDate: publishDate.toISOString(),
     updatedDate: updatedDate?.toISOString(),
@@ -75,7 +76,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
         />
       )
     }
-    <article class='min-w-0 flex-grow break-words' data-pagefind-body>
+    <article class='mx-auto w-full min-w-0 max-w-3xl break-words' data-pagefind-body>
       <div id='blog-hero'>
         <Masthead content={post} readingTime={readingTime} />
       </div>
@@ -87,7 +88,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
         ) : null
       }
       <div
-        class='prose prose-cactus mt-10 prose-headings:font-semibold prose-headings:text-accent-2'
+        class='prose prose-cactus prose-lg mt-10 max-w-none prose-headings:font-semibold prose-headings:text-accent-2'
       >
         <slot />
       </div>

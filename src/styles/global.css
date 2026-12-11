@@ -12,6 +12,7 @@
     --theme-bg: 0 0% 0%;
     --theme-link: 330 49% 67%;
     --theme-text: 220 5% 83%;
+    --theme-muted: 220 4% 57%;
     --theme-accent: 111 100% 54%;
     --theme-accent-2: 0 0% 94%;
     --theme-quote: 102 100% 86%;
@@ -28,14 +29,15 @@
   :root[data-theme='light'] {
     color-scheme: light;
     /* Calm muted warm parchment light palette with deep purple accent */
-    --theme-bg: 36deg 20% 85%;
+    --theme-bg: 38deg 24% 88%;
     --theme-link: 258deg 45% 40%;
     --theme-text: 220deg 14% 13%;
+    --theme-muted: 25deg 9% 32%;
     --theme-accent: 272deg 58% 40%;
     --theme-accent-2: 220deg 16% 8%;
     --theme-quote: 272deg 48% 38%;
-    --theme-surface: 40deg 26% 93%;
-    --theme-border: 36deg 14% 68%;
+    --theme-surface: 40deg 35% 95%;
+    --theme-border: 34deg 15% 65%;
     --h2-color: hsl(var(--theme-accent));
     --h3-color: hsl(var(--theme-accent));
     --h4-color: hsl(var(--theme-accent));
@@ -184,6 +186,8 @@
 .prose mjx-container[jax="SVG"][display="true"] {
   display: block;
   width: 100%;
+  /* MathJax sets an inline minimum width on wide numbered equations. */
+  min-width: 0 !important;
   text-align: center;
   overflow-x: auto;
   overflow-y: hidden;
@@ -233,20 +237,20 @@
 }
 
 /* Cross-reference links and target highlight */
-.sci-ref,
-.eq-ref,
-.cite-ref {
+.prose a:is(.sci-ref, .eq-ref, .cite-ref, [href^="#bib-"], [href^="#ref-"], [href^="#fig-"], [href^="#eq-"], [href^="#mjx-eqn"], [href^="#tab-"]) {
   color: hsl(var(--theme-link));
-  text-decoration: none;
-  border-bottom: 1px dotted hsl(var(--theme-link) / 0.5);
-  transition: color 150ms ease, border-color 150ms ease;
+  background-color: hsl(var(--theme-accent) / 0.09);
+  border-radius: 0.2em;
+  padding-inline: 0.16em;
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--theme-link) / 0.55);
+  text-underline-offset: 0.16em;
+  transition: background-color 150ms ease, text-decoration-color 150ms ease;
 }
 
-.sci-ref:hover,
-.eq-ref:hover,
-.cite-ref:hover {
-  color: hsl(var(--theme-accent));
-  border-bottom-color: hsl(var(--theme-accent));
+.prose a:is(.sci-ref, .eq-ref, .cite-ref, [href^="#bib-"], [href^="#ref-"], [href^="#fig-"], [href^="#eq-"], [href^="#mjx-eqn"], [href^="#tab-"]):is(:hover, :focus-visible) {
+  background-color: hsl(var(--theme-accent) / 0.16);
+  text-decoration-color: currentColor;
 }
 
 .sci-target-highlight:target,
@@ -254,6 +258,7 @@
 .sci-figure:target,
 .sci-table:target,
 .bib-entry:target,
+.prose [id^="ref-"]:target,
 .eq-anchor:target {
   scroll-margin-top: 5rem;
   outline: 2px solid hsl(var(--theme-accent) / 0.45);
@@ -286,6 +291,10 @@
 
 :root[data-theme='dark'] .sci-figure-img-dark {
   display: block;
+}
+
+.post-cover-light {
+  filter: contrast(1.12) saturate(1.15);
 }
 
 .prose img.article-diagram {

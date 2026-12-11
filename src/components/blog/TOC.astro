@@ -14,8 +14,8 @@ const { headings, title, maxHeadingLevel } = Astro.props;
 const toc = generateToc([title, ...headings], { maxHeadingLevel: maxHeadingLevel ?? 4 });
 ---
 
-<aside class='sticky top-20 order-2 -me-32 hidden basis-64 lg:block'>
-  <h2 class='font-mono text-xs font-normal uppercase tracking-[0.2em] text-textColor/60'>
+<aside class='sticky top-20 order-2 hidden w-52 shrink-0 lg:block'>
+  <h2 class='font-mono text-xs font-normal uppercase tracking-[0.2em] text-muted'>
     On this page
   </h2>
   <ul class='toc relative mt-4 pl-4 text-sm text-textColor/75'>

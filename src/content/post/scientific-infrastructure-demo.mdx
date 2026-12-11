@@ -103,14 +103,14 @@ export const energyDecaySeries = (() => {
 
 export const phaseSpiralData = (() => {
   const omega0 = 2.0;
-  const zeta = 0.15;
+  const zeta = 0.12;
   const dt = 0.025;
-  const steps = 320;
+  const steps = 480;
   const q = [];
   const p = [];
   const t = [];
-  let x = 1.0;
-  let v = 0.0;
+  let x = 0.8;
+  let v = 1.2;
   const deriv = (xi, vi) => [vi, -2 * zeta * omega0 * vi - omega0 * omega0 * xi];
   for (let i = 0; i <= steps; i++) {
     t.push(i * dt);
@@ -133,14 +133,14 @@ export const lorenzTrajectory = (() => {
   const rho = 28;
   const beta = 8 / 3;
   const dt = 0.015;
-  const steps = 900;
+  const steps = 1200;
   const t = [];
   const x = [];
   const y = [];
   const z = [];
-  let cx = 1;
-  let cy = 1;
-  let cz = 1;
+  let cx = -8;
+  let cy = -8;
+  let cz = 27;
   const deriv = (xi, yi, zi) => [sigma * (yi - xi), xi * (rho - zi) - yi, xi * yi - beta * zi];
   for (let i = 0; i <= steps; i++) {
     t.push(i * dt);
@@ -407,11 +407,12 @@ The `ParameterExplorer` fetches `/datasets/demo-oscillator/manifest.json`, valid
 
 <PhasePortrait
   client:visible
-  title="Underdamped Phase Portrait (ζ = 0.15, ω₀ = 2.0)"
+  title="Underdamped Phase Portrait (ζ = 0.12, ω₀ = 2.0)"
   subtitle="Synthetic trajectory spiraling toward the stable focus at (0, 0)"
   q={phaseSpiralData.q}
   p={phaseSpiralData.p}
   t={phaseSpiralData.t}
+  trailLength={phaseSpiralData.t.length}
   qLabel="x"
   pLabel="v"
   height={320}
@@ -430,6 +431,7 @@ The `ParameterExplorer` fetches `/datasets/demo-oscillator/manifest.json`, valid
   y={lorenzTrajectory.y}
   z={lorenzTrajectory.z}
   t={lorenzTrajectory.t}
+  trailLength={lorenzTrajectory.t.length}
   height={360}
   sampling="discrete"
   metadata={demoMetadata}

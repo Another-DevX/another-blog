@@ -11,9 +11,10 @@ import { siteConfig } from '../site.config';
 interface Props {
 	meta: SiteMeta;
 	wide?: boolean;
+	article?: boolean;
 }
 
-const { meta, wide = false } = Astro.props;
+const { meta, wide = false, article = false } = Astro.props;
 const resolvedMeta: SiteMeta = {
   ...meta,
   description: meta.description ?? siteConfig.description,
@@ -27,7 +28,9 @@ const resolvedMeta: SiteMeta = {
 	<body
 		class:list={[
 			"mx-auto flex min-h-screen w-full flex-col bg-bgColor px-4 pt-16 font-mono text-sm font-normal text-textColor antialiased sm:px-8",
-			wide ? "max-w-7xl" : "max-w-3xl",
+			wide && "max-w-7xl",
+			article && "max-w-5xl",
+			!wide && !article && "max-w-3xl",
 		]}
 	>
 		<ThemeProvider />

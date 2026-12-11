@@ -56,13 +56,13 @@ export const VizFrame: React.FC<VizFrameProps> = ({
               <figcaption className="text-sm font-semibold text-textColor">
                 {title}
                 {samplingLabel && (
-                  <span className="ms-2 font-mono text-[11px] font-normal text-textColor/50">
+                  <span className="ms-2 font-mono text-[11px] font-normal text-muted">
                     ({samplingLabel})
                   </span>
                 )}
               </figcaption>
             )}
-            {subtitle && <p className="mt-0.5 text-xs text-textColor/60">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
@@ -71,7 +71,7 @@ export const VizFrame: React.FC<VizFrameProps> = ({
               <button
                 type="button"
                 onClick={() => setShowTools((prev) => !prev)}
-                className="text-textColor/55 underline decoration-themeBorder underline-offset-4 transition-colors hover:text-accent"
+                className="text-muted underline decoration-themeBorder underline-offset-4 transition-colors hover:text-accent"
                 aria-expanded={showTools}
               >
                 {showTools ? 'Hide export' : 'Export / info'}
@@ -107,7 +107,7 @@ export const VizFrame: React.FC<VizFrameProps> = ({
             )}
           </div>
           {metadata && (
-            <div className="text-[11px] text-textColor/60">
+            <div className="text-[11px] text-muted">
               {metadata.numericalMethod}
               {metadata.timeResolution ? ` · ${metadata.timeResolution}` : ''}
               {metadata.version ? ` · v${metadata.version}` : ''}

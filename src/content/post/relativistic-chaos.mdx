@@ -5,9 +5,6 @@ publishDate: '2026-12-10'
 sortOrder: 1
 tags: ['Physics', 'Special Relativity', 'Dynamical Systems', 'Numerical Methods']
 postType: 'research-note'
-authors:
-  - name: 'José Luis Manco Velásquez'
-    affiliation: 'Instituto de Física, Universidad de Antioquia, Medellín, Colombia'
 coverImage:
   src: '../../assets/covers/relativistic-chaos.webp'
   srcLight: '../../assets/covers/relativistic-chaos-light.webp'
@@ -19,6 +16,8 @@ resources:
 ---
 
 import Figure from '../../components/scientific/media/Figure.astro';
+import ScientificTable from '../../components/scientific/media/ScientificTable.astro';
+import Remark from '../../components/scientific/academic/Remark.astro';
 import OscillatorOrbitAnimation from '../../components/research/OscillatorOrbitAnimation.astro';
 
 **Translation note.** We used AI to translate this post from the original Spanish monograph.
@@ -246,9 +245,11 @@ Phase portraits projected onto $(x,p_x)$ for the Newtonian and relativistic osci
   </Fragment>
 </Figure>
 
-:::note
+<Remark title="From motion to phase space">
+
 Watch the particle move in $(x,y)$ on the left. The dot on the right uses the same $x$ and the instantaneous momentum $p_x$, showing how a single orbit draws a curve in the projected phase plane. Playback starts at a steady speed and accelerates after three seconds.
-:::
+
+</Remark>
 
 <OscillatorOrbitAnimation kind="phase" />
 
@@ -265,9 +266,11 @@ Poincaré sections for the Newtonian ($H_0=29$) and relativistic ($H=30$) oscill
 
 The appearance of these structures marks a qualitative change in the dynamics. On its own it provides insufficient evidence of chaos.
 
-:::note
+<Remark title="Recording the section">
+
 The same particle follows the same orbit. Each time it crosses $y=0$ with $p_y>0$, the animation briefly holds at the crossing and leaves the corresponding $(x,p_x)$ point on the right. The accumulated points form the Poincaré section for this orbit.
-:::
+
+</Remark>
 
 <OscillatorOrbitAnimation kind="section" />
 
@@ -324,9 +327,12 @@ The coexistence of regular and unstable trajectories for the same configuration 
 
 To study the influence of energy and anisotropy, the largest Lyapunov exponents were computed for 12 trajectories per configuration, with an integration time of $T=10000$. The results are given in Table [1](#tab-barrido).
 
-<span id="tab-barrido"></span>
+<ScientificTable id="tab-barrido" number={1} align={["right", "right", "right", "right", "right"]}>
+  <Fragment slot="caption">
 
-**Table 1.** Median and maximum Lyapunov exponents for 12 trajectories per configuration. The exponents are expressed in units of $\omega_x$.
+Median and maximum Lyapunov exponents for 12 trajectories per configuration. The exponents are expressed in units of $\omega_x$.
+
+  </Fragment>
 
 | $\alpha$ | $\beta$ | $\mathcal E$ | Median | Maximum |
 | ---: | ---: | ---: | ---: | ---: |
@@ -336,6 +342,8 @@ To study the influence of energy and anisotropy, the largest Lyapunov exponents 
 | 1.5 | 2 | 5 | 0.00080 | 0.00259 |
 | 1.5 | 2 | 30 | 0.00071 | 0.00977 |
 | 1.5 | 2 | 100 | 0.00092 | 0.00655 |
+
+</ScientificTable>
 
 In the weakly relativistic regime ($\mathcal E=1.01$), the exponents are small and consistent with regular motion.
 

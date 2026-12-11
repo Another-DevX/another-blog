@@ -54,7 +54,7 @@ const shouldRender = links.length > 0 || hasLicense || hasVersionHistory;
 		<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
 			{links.length > 0 && (
 				<>
-					<span class="text-textColor/45">Resources:</span>
+					<span class="text-muted">Resources:</span>
 					{links.map((item, i) => (
 						<>
 							<a
@@ -78,12 +78,12 @@ const shouldRender = links.length > 0 || hasLicense || hasVersionHistory;
 							href={license}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-textColor/60 hover:text-accent"
+							class="text-muted hover:text-accent"
 						>
 							License
 						</a>
 					) : (
-						<span class="text-textColor/60">{license}</span>
+						<span class="text-muted">{license}</span>
 					)}
 				</>
 			)}
@@ -91,14 +91,14 @@ const shouldRender = links.length > 0 || hasLicense || hasVersionHistory;
 
 		{hasVersionHistory && (
 			<details class="mt-1.5">
-				<summary class="cursor-pointer select-none text-textColor/55 hover:text-accent">
+				<summary class="cursor-pointer select-none text-muted hover:text-accent">
 					Version history ({versionHistory!.length})
 				</summary>
 				<ul class="mt-1.5 space-y-1 pl-3 text-textColor/70">
 					{versionHistory!.map((entry) => (
 						<li class="flex flex-wrap items-baseline gap-x-2">
 							<span class="font-semibold text-textColor/90">{entry.version}</span>
-							<span class="text-textColor/50">{entry.date}</span>
+							<span class="text-muted">{entry.date}</span>
 							{entry.notes && <span class="font-sans text-textColor/75">{entry.notes}</span>}
 						</li>
 					))}

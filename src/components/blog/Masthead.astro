@@ -41,19 +41,19 @@ else if (typeof data.peerReviewed === "string" && data.peerReviewed) metaParts.p
 <header class="border-b border-themeBorder/50 pb-6">
 	{
 		data.coverImage && (
-			<div class="mb-6 aspect-[16/9] overflow-hidden rounded-sm border border-themeBorder bg-surface shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+			<div class="mb-6 aspect-video overflow-hidden rounded-sm border border-themeBorder bg-surface shadow-sm ring-1 ring-black/5 dark:ring-white/10">
 				{data.coverImage.srcLight ? (
 					<>
 						<Image
 							alt={data.coverImage.alt}
-							class="sci-figure-img sci-figure-img-light h-full w-full object-cover"
+							class="sci-figure-img sci-figure-img-light post-cover-light h-full w-full object-contain"
 							fetchpriority="high"
 							loading="eager"
 							src={data.coverImage.srcLight}
 						/>
 						<Image
 							alt={data.coverImage.alt}
-							class="sci-figure-img sci-figure-img-dark h-full w-full object-cover"
+							class="sci-figure-img sci-figure-img-dark h-full w-full object-contain"
 							fetchpriority="high"
 							loading="eager"
 							src={data.coverImage.src}
@@ -62,7 +62,7 @@ else if (typeof data.peerReviewed === "string" && data.peerReviewed) metaParts.p
 				) : (
 					<Image
 						alt={data.coverImage.alt}
-						class="sci-figure-img h-full w-full object-cover"
+						class="sci-figure-img h-full w-full object-contain"
 						fetchpriority="high"
 						loading="eager"
 						src={data.coverImage.src}
@@ -72,7 +72,7 @@ else if (typeof data.peerReviewed === "string" && data.peerReviewed) metaParts.p
 		)
 	}
 
-	<div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-textColor/60">
+	<div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted">
 		<FormattedDate class="tabular-nums" date={data.publishDate} dateTimeOptions={dateTimeOptions} />
 		{
 			resolvedReadingTime && (
@@ -118,13 +118,13 @@ else if (typeof data.peerReviewed === "string" && data.peerReviewed) metaParts.p
 						) : (
 							author.name
 						)}
-						{author.affiliation && <span class="text-textColor/55"> · {author.affiliation}</span>}
+						{author.affiliation && <span class="text-muted"> · {author.affiliation}</span>}
 						{author.orcid && (
 							<>
 								{" "}
 								<a
 									href={author.orcid.startsWith("http") ? author.orcid : `https://orcid.org/${author.orcid}`}
-									class="font-mono text-xs text-textColor/55 hover:text-accent"
+									class="font-mono text-xs text-muted hover:text-accent"
 									target="_blank"
 									rel="noopener noreferrer"
 								>
@@ -141,7 +141,7 @@ else if (typeof data.peerReviewed === "string" && data.peerReviewed) metaParts.p
 
 	{
 		!!data.tags?.length && (
-			<div aria-label="Post tags" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-textColor/60">
+			<div aria-label="Post tags" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
 				{data.tags.map((tag) => (
 					<a
 						aria-label={`View more blogs with the tag ${tag}`}

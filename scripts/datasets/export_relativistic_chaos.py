@@ -77,12 +77,12 @@ def write_json(filename, payload):
 
 
 def export_animation_orbit(namespace, metadata):
-    """Sample the Figure 1 orbit and locate its crossings on the same integration."""
+    """Sample a demonstration orbit and locate its crossings on the same integration."""
     stiffness = (1.0, 1.5, 1.0)
     energy = 5.0
-    initial = namespace["ic_at_energy"](1.2, 1.5, 0.0, 0.0, energy, stiffness)
-    first_time, last_time = 1.0, 88.0
-    times = np.linspace(first_time, last_time, 871)
+    initial = namespace["ic_at_energy"](0.35, 3.5, 0.0, 0.0, energy, stiffness)
+    first_time, last_time = 1.0, 162.0
+    times = np.linspace(first_time, last_time, 1611)
 
     def crossing(_time, state, _stiffness):
         return state[1]
