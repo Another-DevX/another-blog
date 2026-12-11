@@ -3,7 +3,18 @@ title: 'Relativistic Chaos in the Anisotropic Harmonic Oscillator'
 description: 'A research note on relativistic coupling, Poincaré sections, and Lyapunov exponents in the anisotropic harmonic oscillator.'
 publishDate: '2026-12-10'
 tags: ['Physics', 'Special Relativity', 'Dynamical Systems', 'Numerical Methods']
+postType: 'research-note'
+coverImage:
+  src: '../../assets/covers/relativistic-chaos.webp'
+  alt: 'Conceptual illustration of nested cyan loops and a folded red bundle of lines.'
+resources:
+  pdf: '/research/relativistic-chaos/monograph-es.pdf'
+  notebook: '/research/relativistic-chaos/caos_relativista.ipynb'
+  dataset: '/research/relativistic-chaos/sweep.csv'
 ---
+
+import Figure from '../../components/scientific/media/Figure.astro';
+import { OscillatorPlots } from '../../components/research/OscillatorPlots';
 
 **Chaos Induced by Special Relativity in the Anisotropic Harmonic Oscillator**
 
@@ -224,19 +235,27 @@ The equations of motion are integrated numerically using DOP853. Implementation 
 
 Fig. [1](#fig-phase-portrait) shows the projection of the trajectories onto the $(x,p_x)$ plane for both models. In the Newtonian case, conservation of the individual mode energies confines the trajectories to ellipses. In the relativistic case, coupling between the degrees of freedom changes these trajectories, revealing the loss of individual mode energy conservation.
 
-<span id="fig-phase-portrait"></span>
+<Figure id="fig-phase-portrait" number={1} src="/figures/relativistic-chaos/phase_portrait_comparison.webp" width="wide"
+  alt="Newtonian phase ellipses and relativistic phase projections for two initial states.">
+  <Fragment slot="caption">
 
-<!-- Source artwork: figures/phase_portrait_comparison.png -->
+Phase portraits projected onto $(x,p_x)$ for the Newtonian and relativistic oscillators, with $\alpha=1.5$.
 
-**Figure 1.** Phase portraits projected onto $(x,p_x)$ for the Newtonian and relativistic oscillators, with $\alpha=1.5$.
+  </Fragment>
+</Figure>
+
+<OscillatorPlots client:visible kind="phase" />
 
 This difference is also apparent in the Poincaré sections of Fig. [2](#fig-poincare-comparison). The Newtonian system exhibits concentric invariant curves, whereas the relativistic system exhibits stability islands and structures associated with resonances and separatrices.
 
-<span id="fig-poincare-comparison"></span>
+<Figure id="fig-poincare-comparison" number={2} src="/figures/relativistic-chaos/poincare_2d_comparison.webp" width="wide"
+  alt="Concentric Newtonian invariant curves beside resonant islands in the relativistic section.">
+  <Fragment slot="caption">
 
-<!-- Source artwork: figures/poincare_2d_comparison.png -->
+Poincaré sections for the Newtonian ($H_0=29$) and relativistic ($H=30$) oscillators, with $\alpha=1.5$ and the same mechanical energy after excluding the rest energy.
 
-**Figure 2.** Poincaré sections for the Newtonian ($H_0=29$) and relativistic ($H=30$) oscillators, with $\alpha=1.5$ and the same mechanical energy after excluding the rest energy.
+  </Fragment>
+</Figure>
 
 The appearance of these structures marks a qualitative change in the dynamics. On its own it provides insufficient evidence of chaos.
 
@@ -246,23 +265,36 @@ For $\alpha=1.5$ and $\mathcal E=30$, the Poincaré section in Fig. [3](#fig-poi
 
 The enlargement around the origin reveals a region of scattered points near the separatrix of the hyperbolic fixed point. The coexistence of this region with invariant curves shows that the instability is localized in phase space.
 
-<span id="fig-poincare2d"></span>
+<Figure id="fig-poincare2d" number={3} src="/figures/relativistic-chaos/poincare_2d-original.webp" width="wide"
+  alt="The full relativistic Poincaré section and a magnified view of the scattered crossings near its central hyperbolic fixed point.">
+  <Fragment slot="caption">
 
-<!-- Source artwork: figures/poincare_2d.png -->
+Poincaré section of the two-dimensional relativistic oscillator and an enlargement around the central hyperbolic fixed point.
 
-**Figure 3.** Poincaré section of the two-dimensional relativistic oscillator and an enlargement around the central hyperbolic fixed point.
+  </Fragment>
+</Figure>
 
-<span id="fig-lyapunov"></span>
+[Notebook reproduction with English labels](/figures/relativistic-chaos/poincare_2d.webp).
 
-<!-- Source artwork: figures/lyapunov_convergence.png -->
+<Figure id="fig-lyapunov" number={4} src="/figures/relativistic-chaos/lyapunov_convergence.webp" width="wide"
+  alt="Log–log plot of five finite-time Lyapunov estimates. The three-dimensional near-axis trajectory and the planar separatrix remain above the reference decay.">
+  <Fragment slot="caption">
 
-**Figure 4.** Temporal convergence of the largest Lyapunov exponent for selected trajectories at $\mathcal E=30$. The dotted line represents a decay proportional to $\ln(T)/T$.
+Temporal convergence of the largest Lyapunov exponent for selected trajectories at $\mathcal E=30$. The dotted line represents a decay proportional to $\ln(T)/T$.
 
-<span id="fig-poincare3d"></span>
+  </Fragment>
+</Figure>
 
-<!-- Source artwork: figures/poincare_3d.png -->
+<OscillatorPlots client:visible kind="lyapunov" />
 
-**Figure 5.** $(x,p_x)$ and $(z,p_z)$ projections of Poincaré sections for different anisotropies at energy $\mathcal E=30$.
+<Figure id="fig-poincare3d" number={5} src="/figures/relativistic-chaos/poincare_3d.webp" width="wide"
+  alt="Six Poincaré projections arranged by phase plane and by isotropic, axially symmetric, or anisotropic potential.">
+  <Fragment slot="caption">
+
+$(x,p_x)$ and $(z,p_z)$ projections of Poincaré sections for different anisotropies at energy $\mathcal E=30$.
+
+  </Fragment>
+</Figure>
 
 ### Three-Dimensional Dynamics
 

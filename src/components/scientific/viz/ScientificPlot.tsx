@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo, useSyncExternalStore, useCallback } from 'react';
-import type { AxisConfig, SamplingMode, Series2D, Viewport2D, TooltipPoint, VizTheme } from '../../../lib/viz/index.ts';
+import type { AxisConfig, Scale1D, Series2D, Viewport2D, TooltipPoint, VizTheme } from '../../../lib/viz/index.ts';
 import {
   readVizTheme,
   subscribeVizTheme,
@@ -15,7 +15,7 @@ import {
   setSyncState,
   subscribeSyncGroup,
 } from '../../../lib/viz/index.ts';
-import type { ProvenanceMetadata } from '../../../lib/datasets/index.ts';
+import type { ProvenanceMetadata, SamplingMode } from '../../../lib/datasets/index.ts';
 import { VizFrame } from './VizFrame.tsx';
 import { MathLabel } from './MathLabel.tsx';
 
@@ -33,12 +33,26 @@ export interface ScientificPlotProps {
   className?: string;
 }
 
+const EMPTY_SYNC_STATE = { cursorX: null };
+const NO_AXIS: AxisConfig = {};
+
+function viewportFromScales(
+  x: Scale1D, y: Scale1D, map: (pixel: number, midpoint: number, axis: 'x' | 'y') => number,
+): Viewport2D {
+  return {
+    xMin: x.invert(map(x.range[0], (x.range[0] + x.range[1]) / 2, 'x')),
+    xMax: x.invert(map(x.range[1], (x.range[0] + x.range[1]) / 2, 'x')),
+    yMin: y.invert(map(y.range[0], (y.range[0] + y.range[1]) / 2, 'y')),
+    yMax: y.invert(map(y.range[1], (y.range[0] + y.range[1]) / 2, 'y')),
+  };
+}
+
 export const ScientificPlot: React.FC<ScientificPlotProps> = ({
   title,
   subtitle,
   series: initialSeries,
-  xAxis = {},
-  yAxis = {},
+  xAxis = NO_AXIS,
+  yAxis = NO_AXIS,
   height = 350,
   sampling,
   metadata,
@@ -49,18 +63,18 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState(600);
-  const [theme, setTheme] = useState<VizTheme>(readVizTheme());
+  const [theme, setTheme] = useState<VizTheme>(() => readVizTheme());
   const [seriesState, setSeriesState] = useState<Series2D[]>(initialSeries);
   const [viewport, setViewport] = useState<Viewport2D | null>(null);
   const [tooltip, setTooltip] = useState<TooltipPoint | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartRef = useRef<{ x: number; y: number; vp: Viewport2D } | null>(null);
+  const scalesRef = useRef<ReturnType<typeof renderPlot2D> | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; xScale: Scale1D; yScale: Scale1D } | null>(null);
 
   // Sync external store
   const syncState = useSyncExternalStore(
     useCallback((cb) => (syncGroup ? subscribeSyncGroup(syncGroup, cb) : () => {}), [syncGroup]),
-    useCallback(() => (syncGroup ? getSyncState(syncGroup) : {}), [syncGroup]),
-    useCallback(() => ({}, [syncGroup]))
+    useCallback(() => (syncGroup ? getSyncState(syncGroup) : EMPTY_SYNC_STATE), [syncGroup]),
+    () => EMPTY_SYNC_STATE
   );
 
   useEffect(() => {
@@ -85,104 +99,61 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const activeViewport = useMemo(() => {
-    return viewport ?? computeDataBounds(seriesState);
-  }, [viewport, seriesState]);
+  const initialViewport = useMemo(() => {
+    const bounds = computeDataBounds(initialSeries, xAxis.scale, yAxis.scale);
+    return {
+      xMin: xAxis.domain?.[0] ?? bounds.xMin,
+      xMax: xAxis.domain?.[1] ?? bounds.xMax,
+      yMin: yAxis.domain?.[0] ?? bounds.yMin,
+      yMax: yAxis.domain?.[1] ?? bounds.yMax,
+    };
+  }, [initialSeries, xAxis, yAxis]);
+  const activeViewport = viewport ?? initialViewport;
 
-  // Render canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = containerWidth;
-    canvas.height = height;
-
-    const highlightX = syncState.highlightX as number | undefined;
-    const newVp = renderPlot2D(
-      ctx,
-      containerWidth,
-      height,
-      seriesState,
-      xAxis,
-      yAxis,
-      theme,
-      activeViewport,
-      highlightX
-    );
-    if (!viewport) {
-      setViewport(newVp);
-    }
-  }, [containerWidth, height, seriesState, xAxis, yAxis, theme, activeViewport, syncState.highlightX, viewport]);
+    scalesRef.current = renderPlot2D({
+      canvas, width: containerWidth, height, series: seriesState, xAxis, yAxis, theme,
+      viewport: activeViewport, highlightX: syncState.cursorX,
+    });
+  }, [containerWidth, height, seriesState, xAxis, yAxis, theme, activeViewport, syncState.cursorX]);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    setIsDragging(true);
-    dragStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      vp: { ...activeViewport },
-    };
+    if (e.button !== 0 || !scalesRef.current) return;
+    const { xScale, yScale } = scalesRef.current;
+    dragStartRef.current = { x: e.clientX, y: e.clientY, xScale, yScale };
+    setTooltip(null);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-
-    if (isDragging && dragStartRef.current) {
-      const dx = e.clientX - dragStartRef.current.x;
-      const dy = e.clientY - dragStartRef.current.y;
-      const vp = dragStartRef.current.vp;
-
-      const xSpan = vp.xMax - vp.xMin;
-      const ySpan = vp.yMax - vp.yMin;
-      const plotWidth = Math.max(10, containerWidth - 90);
-      const plotHeight = Math.max(10, height - 70);
-
-      const dXVal = (dx / plotWidth) * xSpan;
-      const dYVal = (dy / plotHeight) * ySpan;
-
-      setViewport({
-        xMin: vp.xMin - dXVal,
-        xMax: vp.xMax - dXVal,
-        yMin: vp.yMin + dYVal,
-        yMax: vp.yMax + dYVal,
-      });
+    const scales = scalesRef.current;
+    if (!scales) return;
+    const drag = dragStartRef.current;
+    if (drag) {
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      setViewport(viewportFromScales(drag.xScale, drag.yScale,
+        (pixel, _midpoint, axis) => pixel - (axis === 'x' ? dx : dy)));
       return;
     }
-
-    // Tooltip & Sync cursorX
-    const pt = findNearestPoint(seriesState, mouseX, mouseY, containerWidth, height, activeViewport);
-    setTooltip(pt);
-
-    if (pt && syncGroup) {
-      setSyncState(syncGroup, { highlightX: pt.x });
-    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const point = findNearestPoint(seriesState, scales.xScale, scales.yScale,
+      e.clientX - rect.left, e.clientY - rect.top);
+    setTooltip(point);
+    if (syncGroup) setSyncState(syncGroup, { cursorX: point?.x ?? null });
   };
 
   const handleMouseUp = () => {
-    setIsDragging(false);
     dragStartRef.current = null;
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    const zoomFactor = e.deltaY > 0 ? 1.1 : 0.9;
-    const vp = activeViewport;
-    const xMid = (vp.xMin + vp.xMax) / 2;
-    const yMid = (vp.yMin + vp.yMax) / 2;
-    const xSpan = (vp.xMax - vp.xMin) * zoomFactor;
-    const ySpan = (vp.yMax - vp.yMin) * zoomFactor;
-
-    setViewport({
-      xMin: xMid - xSpan / 2,
-      xMax: xMid + xSpan / 2,
-      yMin: yMid - ySpan / 2,
-      yMax: yMid + ySpan / 2,
-    });
+  const zoom = (factor: number) => {
+    const scales = scalesRef.current;
+    if (!scales) return;
+    setViewport(viewportFromScales(scales.xScale, scales.yScale,
+      (pixel, midpoint) => midpoint + (pixel - midpoint) * factor));
+    setTooltip(null);
   };
 
   const toggleSeries = (id: string) => {
@@ -192,7 +163,8 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
   };
 
   const resetZoom = () => {
-    setViewport(computeDataBounds(seriesState));
+    setViewport(null);
+    setTooltip(null);
   };
 
   const handleExportPNG = () => {
@@ -200,19 +172,17 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
   };
 
   const handleExportSVG = () => {
-    exportPlotSVG(containerWidth, height, seriesState, xAxis, yAxis, theme, `${title || 'plot'}.svg`);
+    exportPlotSVG({
+      width: containerWidth, height, series: seriesState, viewport: activeViewport, xAxis, yAxis, theme,
+    }, `${title || 'plot'}.svg`);
   };
 
   const handleDownloadCSV = () => {
-    const headers = ['series', 'x', 'y'];
-    const rows: (string | number)[][] = [];
-    for (const s of seriesState) {
-      const len = Math.min(s.x.length, s.y.length);
-      for (let i = 0; i < len; i++) {
-        rows.push([s.label, Number(s.x[i]), Number(s.y[i])]);
-      }
-    }
-    downloadCSV({ headers, rows }, `${title || 'plot'}.csv`);
+    const columns = Object.fromEntries(seriesState.flatMap((series) => [
+      [`${series.label} x`, series.x],
+      [`${series.label} y`, series.y],
+    ]));
+    downloadCSV(columns, `${title || 'plot'}.csv`);
   };
 
   const handleDownloadJSON = () => {
@@ -231,13 +201,14 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
       onDownloadCSV={handleDownloadCSV}
       onDownloadJSON={handleDownloadJSON}
       toolbarExtra={
-        <button
-          onClick={resetZoom}
-          className="px-2 py-1 text-xs rounded border border-themeBorder hover:border-accent transition-colors"
-          aria-label="Reset Zoom"
-        >
-          Reset Zoom
-        </button>
+        <div className="flex gap-1">
+          <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs"
+            onClick={() => zoom(0.75)} aria-label="Zoom in">+</button>
+          <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs"
+            onClick={() => zoom(1 / 0.75)} aria-label="Zoom out">−</button>
+          <button type="button" className="rounded border border-themeBorder px-2 py-1 text-xs"
+            onClick={resetZoom} aria-label="Reset zoom">Reset</button>
+        </div>
       }
       className={className}
     >
@@ -257,8 +228,11 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onWheel={handleWheel}
+          onMouseLeave={() => {
+            handleMouseUp();
+            setTooltip(null);
+            if (syncGroup) setSyncState(syncGroup, { cursorX: null });
+          }}
           className="cursor-crosshair w-full rounded border border-themeBorder"
           aria-label={title ? `Scientific plot: ${title}` : 'Scientific plot'}
         />
@@ -273,6 +247,7 @@ export const ScientificPlot: React.FC<ScientificPlotProps> = ({
                 s.visible !== false ? 'border-accent bg-accent/10 text-textColor' : 'border-themeBorder opacity-50'
               }`}
               aria-label={`Toggle series ${s.label}`}
+              aria-pressed={s.visible !== false}
             >
               <span
                 className="w-2.5 h-2.5 rounded-full"

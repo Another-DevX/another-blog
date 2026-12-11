@@ -3,7 +3,16 @@ title: 'Kaluza–Klein Theory: Gravitation and Electromagnetism'
 description: 'A research note deriving the geometric origin of gauge invariance and the source-free Maxwell equations in classical Kaluza–Klein theory.'
 publishDate: '2026-12-10'
 tags: ['Physics', 'General Relativity', 'Differential Geometry', 'Electromagnetism']
+postType: 'research-note'
+coverImage:
+  src: '../../assets/covers/kaluza-klein.webp'
+  alt: 'Conceptual illustration of golden circular fibers above a curved cyan mesh.'
+resources:
+  pdf: '/research/kaluza-klein/monograph-es.pdf'
 ---
+
+import Figure from '../../components/scientific/media/Figure.astro';
+import CompactificationExplorer from '../../components/research/CompactificationExplorer.astro';
 
 **Geometric Unification of Gravitation and Electromagnetism: Kaluza–Klein Theory**
 
@@ -180,11 +189,16 @@ $$
 
 where $R>0$ sets the coordinate period. Identifying the endpoints of an interval of length $2\pi R$ gives a circle $S^1$, as shown in Fig. [1](#fig-compactification). Its physical circumference according to [(10)](#eq-metric) is $2\pi R\phi(x^k)$, since $dx^k=0$ along the fiber.
 
-<span id="fig-compactification"></span>
+<Figure id="fig-compactification" number={1} src="/figures/kaluza-klein/compactification.svg"
+  alt="The identified endpoints of the fifth-coordinate interval map to a single point on a circle.">
+  <Fragment slot="caption">
 
-<!-- Source artwork: TikZ figure 1 in the LaTeX source -->
+Compactification of the fifth coordinate. Identifying the endpoints of the interval gives a circle. Diagram by the author.
 
-**Figure 1.** Compactification of the fifth coordinate. Identifying the endpoints of the interval gives a circle. Diagram by the author.
+  </Fragment>
+</Figure>
+
+<CompactificationExplorer />
 
 To recover four-dimensional spacetime, we consider the projection
 
@@ -212,11 +226,14 @@ $$
 
 acts on the fiber by rotations $z\mapsto e^{i\alpha}z$. Each rotation shifts the coordinate $\xi$ by $R\alpha$. A unique element of $U(1)$ takes any point on a fiber to any other. If these rotations define a smooth group action on all fibers, the manifold $\mathcal{M}_5$ is a principal $U(1)$ bundle over $\mathcal{M}_4$ \[[3](#ref-nakahara2003)\].
 
-<span id="fig-fiber-bundle"></span>
+<Figure id="fig-fiber-bundle" number={2} src="/figures/kaluza-klein/fiber-bundle.svg"
+  alt="Three circular fibers project to three base points. Each fiber shows a different rotation of its coordinate origin.">
+  <Fragment slot="caption">
 
-<!-- Source artwork: TikZ figure 2 in the LaTeX source -->
+Circular fibers over different points of $\mathcal{M}_4$. Rotations allow the origin of the extra coordinate to be changed locally while the base point stays fixed. Diagram by the author.
 
-**Figure 2.** Circular fibers over different points of $\mathcal{M}_4$. Rotations allow the origin of the extra coordinate to be changed locally while the base point stays fixed. Diagram by the author.
+  </Fragment>
+</Figure>
 
 We can choose the origin of the angular coordinate independently on each fiber. A rotation whose angle depends on position $x^k$ induces the coordinate change
 

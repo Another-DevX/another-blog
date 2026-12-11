@@ -1,0 +1,62 @@
+<compactification-explorer class="not-prose my-6 block rounded-sm border border-themeBorder bg-surface p-4 text-textColor">
+  <h3 class="font-semibold">Explore the compact coordinate</h3>
+  <p class="mt-1 text-sm">In this schematic, <var>R</var> = 1. Move between the endpoints of the coordinate interval to see them identify to one point on the circle.</p>
+  <svg viewBox="0 0 380 130" class="mx-auto block w-full max-w-xl" role="img"
+    aria-label="An interval and its circular quotient, with markers for the same coordinate">
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <path d="M20 65H220 M20 58V72 M220 58V72" />
+      <circle cx="310" cy="65" r="42" />
+    </g>
+    <g fill="currentColor" font-size="13" text-anchor="middle">
+      <text x="20" y="93">0</text>
+      <text x="220" y="93">2πR</text>
+      <text x="310" y="69">S¹</text>
+    </g>
+    <g class="fill-accent">
+      <circle data-interval cx="70" cy="65" r="5" />
+      <circle data-circle cx="310" cy="23" r="5" />
+    </g>
+  </svg>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <label class="block text-sm">
+      Coordinate ξ/(2πR)
+      <input data-coordinate type="range" min="0" max="1" value="0.25" step="0.01" class="block w-full accent-[hsl(var(--theme-accent))]" />
+    </label>
+    <label class="block text-sm">
+      Metric scale φ
+      <input data-metric type="range" min="0.25" max="3" value="1.00" step="0.05" class="block w-full accent-[hsl(var(--theme-accent))]" />
+    </label>
+  </div>
+  <output class="mt-2 block text-sm" data-measurements>Position: 0.25 periods · Coordinate period: 6.28 · Physical circumference: 6.28 (φ = 1.00)</output>
+</compactification-explorer>
+
+<script>
+  class CompactificationExplorer extends HTMLElement {
+    connectedCallback() {
+      const coordinate = this.querySelector<HTMLInputElement>('[data-coordinate]');
+      const scale = this.querySelector<HTMLInputElement>('[data-metric]');
+      const interval = this.querySelector('[data-interval]');
+      const circle = this.querySelector('[data-circle]');
+      const measurements = this.querySelector('[data-measurements]');
+      if (!coordinate || !scale || !interval || !circle || !measurements) return;
+
+      const update = () => {
+        const fraction = coordinate.valueAsNumber;
+        const phi = scale.valueAsNumber;
+        const period = 2 * Math.PI;
+        const theta = period * (fraction % 1);
+        interval.setAttribute('cx', String(20 + 200 * fraction));
+        circle.setAttribute('cx', String(310 + 42 * Math.cos(theta)));
+        circle.setAttribute('cy', String(65 - 42 * Math.sin(theta)));
+        measurements.textContent = 'Position: ' + fraction.toFixed(2) + ' periods · Coordinate period: ' +
+          period.toFixed(2) + ' · Physical circumference: ' + (period * phi).toFixed(2) + ' (φ = ' + phi.toFixed(2) + ')';
+      };
+      this.oninput = update;
+      update();
+    }
+  }
+
+  if (!customElements.get('compactification-explorer')) {
+    customElements.define('compactification-explorer', CompactificationExplorer);
+  }
+</script>
