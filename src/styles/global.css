@@ -143,7 +143,35 @@
    Scientific Infrastructure Styles (Cactus-coherent, minimalist)
    ============================================================================ */
 
-/* Display math: publication-grade KaTeX typography, horizontal scroll on mobile, flush-right tags */
+/* MathJax 3 SVG build-time rendering: crisp vector LaTeX in light & dark modes */
+.prose mjx-container {
+  color: hsl(var(--theme-text));
+}
+
+.prose mjx-container svg {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: none;
+}
+
+.prose mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  width: 100%;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.65rem 0.25rem;
+  margin: 1.5rem 0;
+  font-size: 1.08rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose mjx-container[jax="SVG"][display="true"] > svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Display math: publication-grade KaTeX typography (used in Canvas MathLabel overlays) */
 .prose .katex {
   font-size: 1.15em;
   color: hsl(var(--theme-text));

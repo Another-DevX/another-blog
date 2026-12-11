@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
+import rehypeMathjax from 'rehype-mathjax/svg';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import remarkDirective from 'remark-directive'; /* Handle ::: directives as nodes */
@@ -12,7 +12,7 @@ import { remarkReadingTime } from './src/plugins/remark-reading-time';
 import { remarkScientificMath } from './src/plugins/remark-scientific-math';
 import { remarkCitations } from './src/plugins/remark-citations';
 import { rehypeScientificRefs } from './src/plugins/rehype-scientific-refs';
-import { katexConfig } from './src/utils/math/macros';
+import { mathjaxConfig } from './src/utils/math/macros';
 import robotsTxt from 'astro-robots-txt';
 
 import expressiveCode from 'astro-expressive-code';
@@ -55,7 +55,7 @@ export default defineConfig({
       remarkCitations,
     ],
     rehypePlugins: [
-      [rehypeKatex, katexConfig()],
+      [rehypeMathjax, mathjaxConfig()],
       rehypeSlug,
       rehypeAutolinkHeadings,
       rehypeScientificRefs,
