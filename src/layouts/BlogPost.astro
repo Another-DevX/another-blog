@@ -87,7 +87,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
         ) : null
       }
       <div
-        class='prose prose-cactus mt-10 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent'
+        class='prose prose-cactus mt-10 prose-headings:font-semibold prose-headings:text-accent-2'
       >
         <slot />
       </div>
@@ -99,11 +99,11 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
       }
 
       <footer class='mt-14 flex flex-wrap items-center justify-between gap-4 font-mono text-xs'>
-        <a class='cactus-link text-textColor/75 hover:text-accent' href='/posts/'>
+        <a class='cactus-link text-textColor/75 transition-colors hover:text-accent' href='/posts/'>
           ← Back to all notes
         </a>
         <a
-          class='cactus-link text-accent'
+          class='cactus-link text-accent transition-colors hover:text-accent'
           href={editUrl}
           rel='noopener noreferrer'
           target='_blank'
@@ -115,7 +115,7 @@ const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(normalizedFilePath)}`;
   </div>
   <button
     aria-label='Back to Top'
-    class='z-90 fixed bottom-8 end-4 flex h-10 w-10 translate-y-28 items-center justify-center rounded-full border border-themeBorder bg-surface text-3xl text-textColor opacity-0 shadow-sm transition-all duration-300 hover:border-accent hover:text-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 sm:end-8 sm:h-12 sm:w-12'
+    class='z-90 fixed bottom-8 end-4 flex h-10 w-10 translate-y-28 items-center justify-center rounded-full border border-themeBorder bg-surface/90 text-3xl text-textColor/85 opacity-0 shadow-md backdrop-blur-sm transition-all duration-300 hover:border-accent/70 hover:bg-surface hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 sm:end-8 sm:h-11 sm:w-11'
     data-show='false'
     id='to-top-btn'
     ><svg

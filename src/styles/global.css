@@ -6,6 +6,25 @@
 
 @layer base {
   :root,
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    /* Deep rich near-black palette with subtle elevated surface depth */
+    --theme-bg: 220 14% 5%;
+    --theme-link: 330 49% 67%;
+    --theme-text: 220 6% 83%;
+    --theme-accent: 111 100% 54%;
+    --theme-accent-2: 0 0% 94%;
+    --theme-quote: 102 100% 86%;
+    --theme-surface: 222 15% 8.5%;
+    --theme-border: 220 10% 19%;
+    --h2-color: #81c784;
+    --h3-color: #a5d6a7;
+    --h4-color: #c8e6c9;
+    --h5-color: #e8f5e9;
+    --h6-color: #f1f8e9;
+    --md-img-filter: invert(1) hue-rotate(180deg) brightness(0.95);
+  }
+
   :root[data-theme='light'] {
     color-scheme: light;
     /* Soft warm paper light palette (low glare for long reading) */
@@ -25,22 +44,9 @@
     --md-img-filter: invert(0) hue-rotate(0deg);
   }
 
-  :root[data-theme='dark'] {
-    color-scheme: dark;
-    --theme-bg: 0 0% 0%;
-    --theme-link: 330 49% 67%;
-    --theme-text: 220 5% 82%;
-    --theme-accent: 111 100% 54%;
-    --theme-accent-2: 0 0% 94%;
-    --theme-quote: 102 100% 86%;
-    --theme-surface: 220deg 8% 6%;
-    --theme-border: 220deg 4% 22%;
-    --h2-color: #81c784;
-    --h3-color: #a5d6a7;
-    --h4-color: #c8e6c9;
-    --h5-color: #e8f5e9;
-    --h6-color: #f1f8e9;
-    --md-img-filter: invert(1) hue-rotate(100deg);
+  ::selection {
+    background-color: hsl(var(--theme-accent) / 0.22);
+    color: hsl(var(--theme-accent-2));
   }
 }
 
@@ -92,6 +98,14 @@
 .toc a[data-active="true"] {
   color: hsl(var(--theme-accent));
   font-weight: 600;
+}
+
+/* Hide autolink heading # markers so article titles stay clean */
+.prose :is(h1, h2, h3, h4, h5, h6) > a[aria-hidden='true'],
+.prose :is(h1, h2, h3, h4, h5, h6) a .icon-link,
+.prose :is(h1, h2, h3, h4, h5, h6) .icon-link,
+.prose :is(h1, h2, h3, h4, h5, h6)::before {
+  display: none;
 }
 
 /* Estilos para los encabezados dentro de artículos */

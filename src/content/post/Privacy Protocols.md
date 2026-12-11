@@ -3,6 +3,9 @@ title: 'A deep dive on Privacy protocols'
 description: 'Analytic comparasion betweeen Tornado Cash and Privacy Pools'
 publishDate: '23 December 2025'
 tags: ['Cryptography', 'Privacy']
+coverImage:
+  src: '../../assets/covers/privacy-protocols.webp'
+  alt: 'Minimalist cyan cryptographic Merkle tree with a golden zero-knowledge proof path and geometric shield ring on a dark background.'
 ogImage: '/images/merkle_tree.jpg'
 ---
 
@@ -143,12 +146,18 @@ The following diagrams illustrate the transfer and swap flows in this model:
 
 **Transfer**
 
-<img width="8525" height="7720" alt="Untitled diagram-2026-01-04-163459" src="/images/privacy_protocols/diagram-1.png" />
+<div class="sci-figure-container">
+  <img class="sci-figure-img sci-figure-img-light" width="8525" height="7720" alt="Untitled diagram-2026-01-04-163459" src="/images/privacy_protocols/diagram-1.png" />
+  <img class="sci-figure-img sci-figure-img-dark" width="8525" height="7720" alt="Untitled diagram-2026-01-04-163459" src="/images/privacy_protocols/diagram-1-dark.png" />
+</div>
 
 _A shielded transaction in which the sender spends existing notes and creates new output notes for the recipient and for change. The smart contract only verifies the proof and records the resulting commitments._
 
 **Swap**
-<img width="13180" height="14167" alt="Untitled diagram-2026-01-04-164117" src="/images/privacy_protocols/diagram-2.png" />
+<div class="sci-figure-container">
+  <img class="sci-figure-img sci-figure-img-light" width="13180" height="14167" alt="Untitled diagram-2026-01-04-164117" src="/images/privacy_protocols/diagram-2.png" />
+  <img class="sci-figure-img sci-figure-img-dark" width="13180" height="14167" alt="Untitled diagram-2026-01-04-164117" src="/images/privacy_protocols/diagram-2-dark.png" />
+</div>
 
 
 _A shielded transaction in which the ZK Circuit enforces asset exchanging constraints. The smart contract acts solely as verifier and state updater._

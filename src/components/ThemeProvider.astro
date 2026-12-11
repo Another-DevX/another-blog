@@ -1,13 +1,14 @@
 {/* Inlined to avoid FOUC. This is a parser blocking script. */}
 <script is:inline>
-	const lightModePref = window.matchMedia("(prefers-color-scheme: light)");
-
 	function getUserPref() {
 		const storedTheme = typeof localStorage !== "undefined" && localStorage.getItem("theme");
-		return storedTheme || (lightModePref.matches ? "light" : "dark");
+		if (storedTheme === "light" || storedTheme === "dark") {
+			return storedTheme;
+		}
+		return "dark";
 	}
 
-	function setTheme(newTheme) {
+	function setTheme(newTheme, persist = false) {
 		if (newTheme !== "light" && newTheme !== "dark") {
 			return console.warn(
 				`Invalid theme value '${newTheme}' received. Expected 'light' or 'dark'.`,
@@ -16,32 +17,31 @@
 
 		const root = document.documentElement;
 
-		// root already set to newTheme, exit early
-		if (newTheme === root.getAttribute("data-theme")) {
-			return;
+		if (newTheme !== root.getAttribute("data-theme")) {
+			root.setAttribute("data-theme", newTheme);
 		}
 
-		root.setAttribute("data-theme", newTheme);
-
 		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
-		const bgColour = getComputedStyle(document.body).getPropertyValue("--theme-bg");
-		colorThemeMetaTag.setAttribute("content", `hsl(${bgColour})`);
-		if (typeof localStorage !== "undefined") {
+		if (colorThemeMetaTag) {
+			const bgColour = getComputedStyle(root).getPropertyValue("--theme-bg").trim();
+			if (bgColour) {
+				colorThemeMetaTag.setAttribute("content", `hsl(${bgColour})`);
+			}
+		}
+
+		if (persist && typeof localStorage !== "undefined") {
 			localStorage.setItem("theme", newTheme);
 		}
 	}
 
-	// initial setup
-	setTheme(getUserPref());
+	// initial setup (defaults to dark unless user explicitly stored a preference)
+	setTheme(getUserPref(), false);
 
 	// View Transitions hook to restore theme
-	document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
+	document.addEventListener("astro:after-swap", () => setTheme(getUserPref(), false));
 
 	// listen for theme-change custom event, fired in src/components/ThemeToggle.astro
 	document.addEventListener("theme-change", (e) => {
-		setTheme(e.detail.theme);
+		setTheme(e.detail.theme, true);
 	});
-
-	// listen for prefers-color-scheme change.
-	lightModePref.addEventListener("change", (e) => setTheme(e.matches ? "light" : "dark"));
 </script>
