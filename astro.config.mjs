@@ -68,6 +68,7 @@ function rawFonts(ext) {
   return {
     name: 'vite-plugin-raw-fonts',
     transform(_, id) {
+      if (id.includes('node_modules')) return;
       if (ext.some((e) => id.endsWith(e))) {
         const buffer = fs.readFileSync(id);
         return {
