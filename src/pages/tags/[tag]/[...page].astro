@@ -50,21 +50,34 @@ const paginationProps = {
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6 flex items-center">
-		<a class="text-accent sm:hover:underline" href="/tags/">Tags</a>
-		<span class="me-3 ms-2">→</span>
-		<span class="text-xl">#{tag}</span>
-	</h1>
+	<header class="mb-8 border-b border-dashed border-themeBorder pb-6">
+		<p class="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">Topics</p>
+		<h1 class="title flex flex-wrap items-baseline gap-x-2">
+			<a class="text-textColor/60 transition-colors hover:text-accent" href="/tags/">Tags</a>
+			<span aria-hidden="true" class="text-textColor/35">/</span>
+			<span class="text-accent">#{tag}</span>
+		</h1>
+		<p class="mt-3 font-mono text-xs tabular-nums text-textColor/55">
+			{page.total} {page.total === 1 ? "note" : "notes"} tagged with #{tag}
+		</p>
+	</header>
+
 	<section aria-label="Blog post list">
-		<ul class="space-y-4">
+		<ul class="divide-y divide-dashed divide-themeBorder/70">
 			{
 				page.data.map((p) => (
-					<li class="grid gap-2 sm:grid-cols-[auto_1fr]">
-						<PostPreview as="h2" post={p} />
+					<li class="grid gap-x-6 gap-y-1.5 py-4 first:pt-1 sm:grid-cols-[auto_1fr]">
+						<PostPreview as="h2" post={p} withDesc />
 					</li>
 				))
 			}
 		</ul>
 		<Pagination {...paginationProps} />
 	</section>
+
+	<div class="mt-10 border-t border-dashed border-themeBorder pt-5 font-mono text-xs">
+		<a class="cactus-link text-textColor/75 hover:text-accent" href="/tags/">
+			← All topics
+		</a>
+	</div>
 </PageLayout>

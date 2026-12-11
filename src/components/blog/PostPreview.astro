@@ -12,13 +12,42 @@ const { as: Tag = "div", post, withDesc = false } = Astro.props;
 ---
 
 <FormattedDate
-	class="min-w-[120px] font-semibold text-gray-600 dark:text-gray-400"
+	class="min-w-[112px] shrink-0 pt-0.5 font-mono text-xs tabular-nums text-textColor/55"
 	date={post.data.publishDate}
 />
-<Tag>
-	{post.data.draft && <span class="text-red-500">(Draft) </span>}
-	<a class="cactus-link" data-astro-prefetch href={`/posts/${post.id}/`}>
-		{post.data.title}
-	</a>
-</Tag>
-{withDesc && <q class="line-clamp-3 italic">{post.data.description}</q>}
+<div class="min-w-0">
+	<Tag class="text-base font-medium leading-snug text-textColor">
+		{post.data.draft && <span class="me-1 font-mono text-xs text-red-500">(Draft)</span>}
+		<a
+			class="transition-colors hover:text-accent"
+			data-astro-prefetch
+			href={`/posts/${post.id}/`}
+		>
+			{post.data.title}
+		</a>
+	</Tag>
+	{
+		withDesc && post.data.description && (
+			<p class="mt-1 line-clamp-2 text-sm leading-relaxed text-textColor/70">
+				{post.data.description}
+			</p>
+		)
+	}
+	{
+		withDesc && !!post.data.tags?.length && (
+			<ul aria-label={`Tags for ${post.data.title}`} class="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-[0.7rem] text-textColor/50">
+				{post.data.tags.map((tag) => (
+					<li>
+						<a
+							class="transition-colors hover:text-accent"
+							data-astro-prefetch
+							href={`/tags/${tag}/`}
+						>
+							#{tag}
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</div>

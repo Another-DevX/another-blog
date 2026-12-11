@@ -2,12 +2,46 @@
 import PageLayout from "../layouts/PageLayout.astro";
 
 const meta = {
-	description: "Oops! It looks like this page is lost in space!",
-	title: "Oops! You found a missing page!",
+	description: "ERR 404 — State not found.",
+	title: "404 · State Not Found",
 };
+
+const routes = [
+	{ href: "/", label: "Home", hint: "Return to lab notebook" },
+	{ href: "/posts/", label: "Posts", hint: "Browse research notes" },
+	{ href: "/projects/", label: "Projects", hint: "Selected systems & experiments" },
+	{ href: "/easter_egg/", label: "Lorenz Attractor", hint: "Take a chaotic detour (WASM)" },
+];
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">404 | Oops something went wrong</h1>
-	<p class="mb-8">Please use the navigation to find your way back</p>
+	<section class="max-w-xl py-8">
+		<p class="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+			ERR 404 / STATE NOT FOUND
+		</p>
+		<h1 class="mb-4 text-3xl font-semibold leading-tight text-textColor sm:text-4xl">
+			No observable state at this path.
+		</h1>
+		<p class="mb-10 text-base leading-7 text-textColor/75">
+			The route you requested either moved, collapsed, or never existed in this notebook.
+		</p>
+
+		<nav aria-label="Recovery navigation" class="border-t border-dashed border-themeBorder pt-6">
+			<p class="mb-4 font-mono text-xs uppercase tracking-widest text-textColor/55">
+				Valid coordinates
+			</p>
+			<ul class="divide-y divide-dashed divide-themeBorder" role="list">
+				{
+					routes.map(({ href, label, hint }) => (
+						<li class="flex flex-wrap items-baseline justify-between gap-2 py-3 first:pt-0 last:pb-0">
+							<a class="cactus-link font-mono text-sm text-textColor hover:text-accent" href={href}>
+								{label} →
+							</a>
+							<span class="font-mono text-xs text-textColor/55">{hint}</span>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</section>
 </PageLayout>

@@ -12,22 +12,31 @@ const meta = {
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">Tags</h1>
-	<ul class="space-y-4">
+	<header class="mb-8 border-b border-dashed border-themeBorder pb-6">
+		<p class="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">Topics</p>
+		<h1 class="title">All Tags</h1>
+		<p class="mt-3 font-mono text-xs tabular-nums text-textColor/55">
+			{allTags.length} {allTags.length === 1 ? "topic" : "topics"} across {allPosts.length} {allPosts.length === 1 ? "note" : "notes"}
+		</p>
+	</header>
+
+	<ul class="grid gap-3 sm:grid-cols-2">
 		{
 			allTags.map(([tag, val]) => (
-				<li class="flex items-center gap-x-2">
+				<li>
 					<a
-						class="cactus-link inline-block"
+						class="group flex items-center justify-between gap-4 rounded-sm border border-themeBorder bg-surface px-4 py-3 transition-colors hover:border-accent"
 						data-astro-prefetch
 						href={`/tags/${tag}/`}
 						title={`View posts with the tag: ${tag}`}
 					>
-						&#35;{tag}
+						<span class="font-mono text-sm text-textColor transition-colors group-hover:text-accent">
+							&#35;{tag}
+						</span>
+						<span class="shrink-0 font-mono text-xs tabular-nums text-textColor/50">
+							{String(val).padStart(2, "0")} {val === 1 ? "note" : "notes"}
+						</span>
 					</a>
-					<span class="inline-block">
-						- {val} Post{val > 1 && "s"}
-					</span>
 				</li>
 			))
 		}

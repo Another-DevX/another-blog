@@ -23,28 +23,13 @@ export default {
           '&:hover': {
             '@apply decoration-link decoration-2': {},
           },
-          '@apply underline underline-offset-2': {},
+          '@apply underline underline-offset-4 decoration-themeBorder': {},
         },
         '.title': {
-          '@apply text-2xl font-semibold': {},
+          '@apply text-2xl font-semibold text-accent': {},
         },
         h1: {
           '@apply text-accent': {},
-        },
-        h2: {
-          '@apply text-h2Color !important': {},
-        },
-        h3: {
-          '@apply text-h3Color !important': {},
-        },
-        h4: {
-          '@apply text-h4Color !important': {},
-        },
-        h5: {
-          '@apply text-h5Color !important': {},
-        },
-        h6: {
-          '@apply text-h6Color !important': {},
         },
       });
     }),
@@ -67,7 +52,8 @@ export default {
         h6Color: 'var(--h6-color)',
       },
       fontFamily: {
-        sans: ['Atkinson', ...fontFamily.sans],
+        sans: ['"Crimson Pro"', ...fontFamily.serif],
+        mono: ['"IBM Plex Mono"', ...fontFamily.mono],
       },
       fontSize: {
         sm: '0.875rem', // 14px
@@ -90,11 +76,13 @@ export default {
               '@apply cactus-link': '',
             },
             blockquote: {
-              borderLeftWidth: '0',
+              borderLeftWidth: '2px',
             },
             code: {
-              border: '1px dotted #666',
-              borderRadius: '2px',
+              border: '1px solid hsl(var(--theme-border))',
+              borderRadius: '3px',
+              padding: '0.1em 0.35em',
+              backgroundColor: 'hsl(var(--theme-surface))',
             },
             kbd: {
               '@apply dark:bg-textColor': '',

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -48,12 +49,6 @@ export default defineConfig({
       remarkAdmonitions,
     ],
     rehypePlugins: [rehypeKatex, rehypeSlug, rehypeAutolinkHeadings],
-  },
-  vite: {
-    optimizeDeps: {
-      exclude: ['@resvg/resvg-js'],
-    },
-    plugins: [rawFonts(['.ttf', '.woff'])],
   },
   output: 'static',
 });

@@ -13,7 +13,10 @@ const { post } = Astro.props;
 const { ogImage, title, description, updatedDate, publishDate } = post.data;
 const socialImage = ogImage ?? `/og-image/${post.id}.png`;
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
-const { headings } = await render(post);
+const { headings, remarkPluginFrontmatter } = await render(post);
+const readingTime = remarkPluginFrontmatter?.readingTime as string | undefined;
+const sourcePath = post.filePath ?? `src/content/post/${post.id}.md`;
+const editUrl = `${GITHUB_REPO}/blob/main/${encodeURI(sourcePath)}`;
 ---
 
 <PageLayout
@@ -30,26 +33,40 @@ const { headings } = await render(post);
         <TOC
           title={{
             depth: 1,
-            slug: `${title}`,
+            slug: 'post-title',
             text: title,
           }}
           headings={headings}
         />
       )
     }
-    <article class='flex-grow break-words' data-pagefind-body>
-      <div id='blog-hero'><Masthead content={post} /></div>
+    <article class='min-w-0 flex-grow break-words' data-pagefind-body>
+      <div id='blog-hero'>
+        <Masthead content={post} readingTime={readingTime} />
+      </div>
       <div
-        class='prose prose-cactus mt-12 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent'
+        class='prose prose-cactus mt-10 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent'
       >
         <slot />
       </div>
-      <a class="text-accent hover:underline"   href={`${GITHUB_REPO}/blob/main/src/content/post/${post.id}.md`}  target="_blank">Feel free to contribute or suggest corrections here</a>
+      <footer class='mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-themeBorder pt-6 font-mono text-xs'>
+        <a class='cactus-link text-textColor/75 hover:text-accent' href='/posts/'>
+          ← Back to all notes
+        </a>
+        <a
+          class='cactus-link text-accent'
+          href={editUrl}
+          rel='noreferrer'
+          target='_blank'
+        >
+          Suggest an edit on GitHub ↗
+        </a>
+      </footer>
     </article>
   </div>
   <button
     aria-label='Back to Top'
-    class='z-90 fixed bottom-8 end-4 flex h-10 w-10 translate-y-28 items-center justify-center rounded-full border-2 border-transparent bg-zinc-200 text-3xl opacity-0 transition-all duration-300 hover:border-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 dark:bg-zinc-700 sm:end-8 sm:h-12 sm:w-12'
+    class='z-90 fixed bottom-8 end-4 flex h-10 w-10 translate-y-28 items-center justify-center rounded-full border border-themeBorder bg-surface text-3xl text-textColor opacity-0 shadow-sm transition-all duration-300 hover:border-accent hover:text-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 sm:end-8 sm:h-12 sm:w-12'
     data-show='false'
     id='to-top-btn'
     ><svg
@@ -71,20 +88,22 @@ const { headings } = await render(post);
 </PageLayout>
 
 <script>
-  const scrollBtn = document.getElementById('to-top-btn') as HTMLButtonElement;
-  const targetHeader = document.getElementById('blog-hero') as HTMLDivElement;
+  const scrollBtn = document.getElementById('to-top-btn') as HTMLButtonElement | null;
+  const targetHeader = document.getElementById('blog-hero') as HTMLDivElement | null;
 
-  function callback(entries: IntersectionObserverEntry[]) {
-    entries.forEach((entry) => {
-      // only show the scroll to top button when the heading is out of view
-      scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+  if (scrollBtn && targetHeader) {
+    function callback(entries: IntersectionObserverEntry[]) {
+      entries.forEach((entry) => {
+        // only show the scroll to top button when the heading is out of view
+        scrollBtn!.dataset.show = (!entry.isIntersecting).toString();
+      });
+    }
+
+    scrollBtn.addEventListener('click', () => {
+      document.documentElement.scrollTo({ behavior: 'smooth', top: 0 });
     });
+
+    const observer = new IntersectionObserver(callback);
+    observer.observe(targetHeader);
   }
-
-  scrollBtn.addEventListener('click', () => {
-    document.documentElement.scrollTo({ behavior: 'smooth', top: 0 });
-  });
-
-  const observer = new IntersectionObserver(callback);
-  observer.observe(targetHeader);
 </script>

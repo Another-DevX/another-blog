@@ -5,22 +5,40 @@ const year = new Date().getFullYear();
 ---
 
 <footer
-	class="mt-auto flex w-full flex-col items-center justify-center gap-y-2 pb-4 pt-20 text-center align-top font-semibold text-gray-600 dark:text-gray-400 sm:flex-row sm:justify-between sm:text-xs"
+	class="mt-24 flex w-full flex-col items-center justify-between gap-y-4 border-t border-dashed border-themeBorder pb-8 pt-6 text-center text-xs text-textColor/65 sm:flex-row sm:text-start"
 >
-	<div class="me-0 sm:me-4">
-		&copy; {siteConfig.author}
-		{year}.<span class="inline-block">&nbsp;✨&nbsp;Blog & Projects</span>
+	<div class="flex items-center gap-x-2 font-mono">
+		<span>&copy; {siteConfig.author} {year}</span>
+		<span aria-hidden="true" class="text-themeBorder">/</span>
+		<a
+			aria-label="Lorenz Attractor simulation"
+			class="text-textColor/45 transition-colors hover:text-accent"
+			href="/easter_egg/"
+			title="Lorenz Attractor (WASM)"
+		>
+			&infin;
+		</a>
 	</div>
 	<nav
 		aria-label="More on this site"
-		class="flex gap-x-2 sm:gap-x-0 sm:divide-x sm:divide-gray-500"
+		class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono sm:justify-end"
 	>
 		{
 			menuLinks.map((link) => (
-				<a class="px-4 py-2 sm:py-0 sm:hover:text-textColor sm:hover:underline" href={link.path}>
+				<a
+					class="transition-colors hover:text-accent hover:underline hover:underline-offset-4"
+					href={link.path}
+				>
 					{link.title}
 				</a>
 			))
 		}
+		<span aria-hidden="true" class="text-themeBorder">|</span>
+		<a
+			class="transition-colors hover:text-accent hover:underline hover:underline-offset-4"
+			href="/rss.xml"
+		>
+			RSS
+		</a>
 	</nav>
 </footer>

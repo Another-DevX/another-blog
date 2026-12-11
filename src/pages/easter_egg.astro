@@ -1,11 +1,24 @@
 ---
-import PageLayout from '../layouts/PageLayout.astro';
-import Lorenz from '../components/wasm/lorenz.astro';
+import PageLayout from "../layouts/PageLayout.astro";
+import Lorenz from "../components/wasm/lorenz.astro";
 ---
 
-<PageLayout meta={{
-    title: "GM",
-}}>
-  <h1>Particle Simulation</h1>
-  <Lorenz />
+<PageLayout
+	meta={{
+		title: "Lorenz Attractor",
+		description: "Interactive WebAssembly simulation of the Lorenz chaotic attractor.",
+	}}
+	wide
+>
+	<header class="mb-8 max-w-2xl">
+		<p class="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">Experiment / 00</p>
+		<h1 class="mb-3 text-3xl font-semibold leading-tight text-textColor sm:text-4xl">
+			Lorenz Attractor
+		</h1>
+		<p class="text-sm leading-6 text-textColor/75">
+			Real-time phase-space integration of the Lorenz chaotic system, compiled to WebAssembly and rendered directly on WebGL.
+		</p>
+	</header>
+
+	<Lorenz />
 </PageLayout>

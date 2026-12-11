@@ -1,85 +1,144 @@
 ---
-// import '/public/wasm/lorenz.js';
-
-
 ---
-<!doctype html>
-<html lang="en-us">
 
-  <body>
-    <div class="emscripten" id="status">Downloading...</div>
-    <div class="emscripten">
-      <progress value="0" max="100" id="progress" hidden=1></progress>
-    </div>
-    <p>Press M to change the mode</p>
-    <div class="emscripten_border">
-      <canvas style="height: 100%; width: 100%; display: block;" class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
-    </div>
-    <script type='text/javascript'>
-      var statusElement = document.getElementById('status');
-      var progressElement = document.getElementById('progress');
-      var spinnerElement = document.getElementById('spinner');
+<section class="space-y-4" aria-label="Lorenz attractor WebAssembly simulation">
+	<div class="overflow-hidden rounded-sm border border-themeBorder bg-surface">
+		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-themeBorder px-4 py-2.5 font-mono text-xs">
+			<div class="flex items-center gap-2.5">
+				<span
+					id="status-dot"
+					class="inline-block h-2 w-2 rounded-full bg-accent/70"
+					aria-hidden="true"
+				></span>
+				<span class="uppercase tracking-wider text-textColor/55">Status:</span>
+				<span id="status" class="text-textColor" role="status" aria-live="polite">Downloading...</span>
+				<progress
+					id="progress"
+					value="0"
+					max="100"
+					hidden
+					class="h-1.5 w-24 accent-accent"
+				></progress>
+			</div>
 
-      var Module = {
-        print: (function() {
-          var element = document.getElementById('output');
-          if (element) element.value = ''; // clear browser cache
-          return (...args) => {
-            var text = args.join(' ');
-            // These replacements are necessary if you render to raw HTML
-            //text = text.replace(/&/g, "&amp;");
-            //text = text.replace(/</g, "&lt;");
-            //text = text.replace(/>/g, "&gt;");
-            //text = text.replace('\n', '<br>', 'g');
-            console.log(text);
-            if (element) {
-              element.value += text + "\n";
-              element.scrollTop = element.scrollHeight; // focus on bottom
-            }
-          };
-        })(),
-        canvas: (() => {
-          var canvas = document.getElementById('canvas');
+			<div class="flex items-center gap-2 text-textColor/70">
+				<kbd class="rounded-sm border border-themeBorder bg-bgColor px-1.5 py-0.5 font-mono text-[0.7rem] text-accent">M</kbd>
+				<span>Cycle visualization mode</span>
+			</div>
+		</div>
 
-          // As a default initial behavior, pop up an alert when webgl context is lost. To make your
-          // application robust, you may want to override this behavior before shipping!
-          // See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
-          canvas.addEventListener("webglcontextlost", (e) => { alert('WebGL context lost. You will need to reload the page.'); e.preventDefault(); }, false);
+		<div class="p-2 sm:p-3">
+			<div class="aspect-[16/10] w-full overflow-hidden rounded-sm border border-themeBorder bg-black">
+				<canvas
+					id="canvas"
+					class="block h-full w-full"
+					oncontextmenu="event.preventDefault()"
+					tabindex="-1"
+				></canvas>
+			</div>
+		</div>
 
-          return canvas;
-        })(),
-        setStatus: (text) => {
-          Module.setStatus.last ??= { time: Date.now(), text: '' };
-          if (text === Module.setStatus.last.text) return;
-          var m = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
-          var now = Date.now();
-          if (m && now - Module.setStatus.last.time < 30) return; // if this is a progress update, skip it if too soon
-          Module.setStatus.last.time = now;
-          Module.setStatus.last.text = text;
-          if (m) {
-            text = m[1];
-            progressElement.value = parseInt(m[2])*100;
-            progressElement.max = parseInt(m[4])*100;
-            progressElement.hidden = false;
-            spinnerElement.hidden = false;
-          } else {
-            progressElement.value = null;
-            progressElement.max = null;
-            progressElement.hidden = true;
-            if (!text) spinnerElement.style.display = 'none';
-          }
-          statusElement.innerHTML = text;
-        },
-        totalDependencies: 0,
-        monitorRunDependencies: (left) => {
-          this.totalDependencies = Math.max(this.totalDependencies, left);
-          Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
-        }
-      };
-      Module.setStatus('Downloading...');
-     
-    </script>
-    <script async type="text/javascript" src="/wasm/lorenz.js"></script>
-  </body>
-</html>
+		<div class="border-t border-dashed border-themeBorder px-4 py-3 font-mono text-xs text-textColor/75">
+			<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+				<span class="text-[0.7rem] uppercase tracking-[0.18em] text-textColor/50">System equations</span>
+				<div class="flex flex-wrap gap-x-5 gap-y-1 text-textColor">
+					<span>dx/dt = &sigma;(y &minus; x)</span>
+					<span>dy/dt = x(&rho; &minus; z) &minus; y</span>
+					<span>dz/dt = xy &minus; &beta;z</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script is:inline>
+	var statusElement = document.getElementById("status");
+	var statusDot = document.getElementById("status-dot");
+	var progressElement = document.getElementById("progress");
+	var spinnerElement = document.getElementById("spinner");
+
+	window.Module = {
+		print: (function () {
+			var element = document.getElementById("output");
+			if (element) element.value = "";
+			return function () {
+				var text = Array.prototype.slice.call(arguments).join(" ");
+				console.log(text);
+				if (element) {
+					element.value += text + "\n";
+					element.scrollTop = element.scrollHeight;
+				}
+			};
+		})(),
+		canvas: (function () {
+			var canvas = document.getElementById("canvas");
+			if (canvas) {
+				canvas.addEventListener(
+					"webglcontextlost",
+					function (e) {
+						e.preventDefault();
+						if (statusElement) {
+							statusElement.textContent = "WebGL context lost — reload to restart.";
+						}
+					},
+					false,
+				);
+			}
+			return canvas;
+		})(),
+		setStatus: function (text) {
+			if (!window.Module.setStatus.last) {
+				window.Module.setStatus.last = { time: Date.now(), text: "" };
+			}
+			if (text === window.Module.setStatus.last.text) return;
+			var m = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
+			var now = Date.now();
+			if (m && now - window.Module.setStatus.last.time < 30) return;
+			window.Module.setStatus.last.time = now;
+			window.Module.setStatus.last.text = text;
+
+			if (m) {
+				text = m[1].trim();
+				if (progressElement) {
+					progressElement.value = parseInt(m[2], 10) * 100;
+					progressElement.max = parseInt(m[4], 10) * 100;
+					progressElement.hidden = false;
+				}
+				if (spinnerElement) {
+					spinnerElement.hidden = false;
+				}
+			} else {
+				if (progressElement) {
+					progressElement.removeAttribute("value");
+					progressElement.removeAttribute("max");
+					progressElement.hidden = true;
+				}
+				if (!text && spinnerElement) {
+					spinnerElement.style.display = "none";
+				}
+			}
+
+			var isRunning = !text || text === "All downloads complete.";
+			if (statusElement) {
+				statusElement.textContent = isRunning ? "Running" : text;
+			}
+			if (statusDot) {
+				statusDot.classList.toggle("bg-accent", isRunning);
+				statusDot.classList.toggle("bg-accent/50", !isRunning);
+			}
+		},
+		totalDependencies: 0,
+		monitorRunDependencies: function (left) {
+			window.Module.totalDependencies = Math.max(window.Module.totalDependencies, left);
+			window.Module.setStatus(
+				left
+					? "Preparing... (" + (window.Module.totalDependencies - left) + "/" + window.Module.totalDependencies + ")"
+					: "All downloads complete.",
+			);
+		},
+	};
+
+	window.Module.setStatus("Downloading...");
+</script>
+<script is:inline async src="/wasm/lorenz.js"></script>
 
