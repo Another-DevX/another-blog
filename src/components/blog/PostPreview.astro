@@ -36,23 +36,6 @@ const showCover = Boolean(withDesc && post.data.coverImage);
 				</p>
 			)
 		}
-		{
-			withDesc && !!post.data.tags?.length && (
-				<ul aria-label={`Tags for ${post.data.title}`} class="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-[0.7rem] text-textColor/50">
-					{post.data.tags.map((tag) => (
-						<li>
-							<a
-								class="transition-colors hover:text-accent"
-								data-astro-prefetch
-								href={`/tags/${tag}/`}
-							>
-								#{tag}
-							</a>
-						</li>
-					))}
-				</ul>
-			)
-		}
 	</div>
 	{
 		showCover && post.data.coverImage && (
