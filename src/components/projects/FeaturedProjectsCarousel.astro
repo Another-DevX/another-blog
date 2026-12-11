@@ -9,9 +9,12 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<featured-projects-carousel class="block" data-count={projects.length}>
+	<featured-projects-carousel class="block" data-count={projects.length} data-revealed="false">
+	<div class="featured-projects-viewport relative">
+	<div class="featured-projects-content transition-[filter] duration-500">
 	<div
-		class="featured-projects-track -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2"
+		id="featured-projects-track"
+		class="featured-projects-track -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 transition-[filter] duration-500"
 		aria-label="Featured projects carousel"
 		tabindex="0"
 	>
@@ -21,19 +24,24 @@ const { projects } = Astro.props;
 			</div>
 		))}
 	</div>
-
-	<div class="mt-5 flex items-center justify-between gap-4">
-		<div class="featured-projects-dots flex gap-2" aria-hidden="true">
-			{projects.map((_, index) => (
-				<span class:list={["h-1.5 rounded-full bg-textColor/25 transition-all", index === 0 ? "w-6 bg-accent" : "w-1.5"]}></span>
-			))}
+		<div class="mt-5 flex items-center justify-between gap-4">
+			<div class="featured-projects-dots flex gap-2" aria-hidden="true">
+				{projects.map((_, index) => (
+					<span class:list={["h-1.5 rounded-full bg-textColor/25 transition-all", index === 0 ? "w-6 bg-accent" : "w-1.5"]}></span>
+				))}
+			</div>
+			<div class="flex gap-2">
+				<button class="carousel-button carousel-prev" type="button" aria-label="Previous featured project" disabled><span aria-hidden="true">←</span></button>
+				<button class="carousel-button carousel-next" type="button" aria-label="Next featured project"><span aria-hidden="true">→</span></button>
+			</div>
 		</div>
-		<div class="flex gap-2">
-			<button class="carousel-button carousel-prev" type="button" aria-label="Previous featured project" disabled>
-				<span aria-hidden="true">←</span>
-			</button>
-			<button class="carousel-button carousel-next" type="button" aria-label="Next featured project">
-				<span aria-hidden="true">→</span>
+	</div>
+		<div class="featured-projects-reveal absolute inset-0 z-10 flex items-center justify-center overflow-hidden rounded-sm transition-opacity duration-500">
+			<button class="featured-projects-reveal-button group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/50 bg-surface/65 px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-textColor shadow-md ring-1 ring-black/5 backdrop-blur-xl transition hover:bg-surface/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/10 dark:ring-white/10" type="button" aria-controls="featured-projects-track">
+				<span>There’s more below</span>
+				<svg aria-hidden="true" class="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" viewBox="0 0 20 20" fill="none">
+					<path d="M10 3.5v12m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+				</svg>
 			</button>
 		</div>
 	</div>
@@ -47,7 +55,12 @@ const { projects } = Astro.props;
 			const dots = [...this.querySelectorAll<HTMLElement>(".featured-projects-dots span")];
 			const previous = this.querySelector<HTMLButtonElement>(".carousel-prev");
 			const next = this.querySelector<HTMLButtonElement>(".carousel-next");
+			const reveal = this.querySelector<HTMLButtonElement>(".featured-projects-reveal-button");
 			if (!track || !slides.length || !previous || !next) return;
+			reveal?.addEventListener("click", () => {
+				this.dataset.revealed = "true";
+				track.focus({ preventScroll: true });
+			});
 
 			let activeIndex = 0;
 			const update = () => {
@@ -80,6 +93,27 @@ const { projects } = Astro.props;
 <style>
 	.featured-projects-track {
 		scrollbar-width: none;
+	}
+
+	.featured-projects-reveal {
+		background: linear-gradient(135deg, hsl(var(--theme-surface) / 0.2), hsl(var(--theme-bg) / 0.42));
+		backdrop-filter: blur(2px) saturate(125%);
+		-webkit-backdrop-filter: blur(2px) saturate(125%);
+	}
+
+	featured-projects-carousel[data-revealed="false"] .featured-projects-content {
+		filter: blur(8px);
+		user-select: none;
+	}
+
+	featured-projects-carousel[data-revealed="false"] .featured-projects-content a,
+	featured-projects-carousel[data-revealed="false"] .featured-projects-content button {
+		pointer-events: none;
+	}
+
+	featured-projects-carousel[data-revealed="true"] .featured-projects-reveal {
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	.featured-projects-track::-webkit-scrollbar {

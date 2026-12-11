@@ -27,7 +27,7 @@ const allPostsByDate = allPosts
 		<SocialList />
 	</section>
 
-	<section aria-label="Featured projects" class="mt-16">
+	<section aria-label="Featured projects" class="mt-10">
 		<div class="mb-6 flex items-baseline justify-between gap-4 border-b border-themeBorder/50 pb-2">
 			<h2 class="title text-lg !text-accent">Projects</h2>
 			<a class="cactus-link font-mono text-xs" href="/projects/">View all →</a>
@@ -35,7 +35,7 @@ const allPostsByDate = allPosts
 		<FeaturedProjectsCarousel projects={projects.filter((project) => project.featured)} />
 	</section>
 
-	<section aria-label="Latest blog posts" class="mt-16">
+	<section aria-label="Latest blog posts" class="mt-16 scroll-mt-8" id="more-below">
 		<div class="mb-6 flex items-baseline justify-between gap-4 border-b border-themeBorder/50 pb-2">
 			<h2 class="title text-lg !text-accent">Blog</h2>
 			<a class="cactus-link font-mono text-xs" href="/posts/">View all →</a>

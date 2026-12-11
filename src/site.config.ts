@@ -3,7 +3,7 @@ import type { SiteConfig } from "./types";
 
 export const siteConfig: SiteConfig = {
 	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & the generated satori png (src/pages/og-image/[slug].png.ts)
-	author: "Another Dev",
+	author: "Another(ish)",
 	email: "anotherdev.eth@gmail.com",
 	github: "https://github.com/Another-DevX",
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.
@@ -16,7 +16,7 @@ export const siteConfig: SiteConfig = {
 		},
 	},
 	// Used as the default description meta property and webmanifest description
-	description: "Writing and personal projects from Another Dev, exploring computer science, physics, and mathematics.",
+	description: "Writing and personal projects from Another(ish), exploring computer science, physics, and mathematics.",
 	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
 	lang: "en-US",
 	linkedin: "https://www.linkedin.com/in/jose-manco-dev/",
@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
 	ogLocale: "en_US",
 	role: "Software Engineer",
 	// Used to construct the meta title property found in src/components/BaseHead.astro L:11, and webmanifest name found in astro.config.ts L:42
-	title: "Another Dev — Blog & Projects",
+	title: "Another(ish) — Blog & Projects",
 };
 
 export const menuLinks: { path: string; title: string }[] = [
