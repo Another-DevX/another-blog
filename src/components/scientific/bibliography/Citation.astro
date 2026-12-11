@@ -1,0 +1,92 @@
+---
+import type { ResolvedBibEntry } from '../../../utils/bibliography/types.ts';
+
+export interface Props {
+  key?: string;
+  keys?: string | string[];
+  numbers?: Record<string, number>;
+  resolvedBibliography?: ResolvedBibEntry[];
+  occurrence?: number;
+}
+
+const {
+  key,
+  keys,
+  numbers,
+  resolvedBibliography = [],
+  occurrence = 1,
+} = Astro.props;
+
+// Parse requested keys
+const rawKeys: string[] = [];
+if (key) {
+  rawKeys.push(key);
+}
+if (keys) {
+  if (Array.isArray(keys)) {
+    rawKeys.push(...keys);
+  } else if (typeof keys === 'string') {
+    rawKeys.push(...keys.split(/[,;]/));
+  }
+}
+
+const parsedKeys = rawKeys
+  .map((k) => k.trim().replace(/^@/, ''))
+  .filter(Boolean);
+
+// Build a lookup map from resolvedBibliography
+const resolvedMap = new Map<string, { index: number; title: string }>();
+for (const item of resolvedBibliography) {
+  if (item && item.key) {
+    const title = item.entry?.title ?? '';
+    resolvedMap.set(item.key, { index: item.index, title });
+  }
+}
+
+// Prepare items for rendering
+const items = parsedKeys.map((k) => {
+  const label = numbers?.[k] ?? resolvedMap.get(k)?.index ?? k;
+  const title = resolvedMap.get(k)?.title;
+  return {
+    key: k,
+    label,
+    title,
+  };
+});
+---
+
+<span class="cite-group">
+  {
+    items.map((item, idx) => (
+      <>
+        {idx > 0 && <span class="cite-separator">, </span>}
+        <a
+          href={`#bib-${item.key}`}
+          id={`cite-ref-${item.key}-${occurrence}`}
+          class="cite-ref"
+          title={item.title}
+        >
+          [{item.label}]
+        </a>
+      </>
+    ))
+  }
+</span>
+
+<style>
+  .cite-group {
+    display: inline;
+  }
+  .cite-ref {
+    color: var(--theme-link, hsl(210 100% 50%));
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .cite-ref:hover {
+    text-decoration: underline;
+    color: var(--theme-accent, hsl(210 100% 40%));
+  }
+  .cite-separator {
+    color: inherit;
+  }
+</style>
