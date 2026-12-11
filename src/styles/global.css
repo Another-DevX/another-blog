@@ -278,6 +278,11 @@
   display: block;
 }
 
+/* Gentle glare reduction for generic prose images lacking an explicit dark variant */
+:root[data-theme='dark'] .prose img:not(.sci-figure-img):not(.md_image) {
+  filter: brightness(0.9) contrast(1.04);
+}
+
 /* Minimalist academic environments */
 .academic-block {
   margin: 1.5rem 0;
