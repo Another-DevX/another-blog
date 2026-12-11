@@ -54,7 +54,6 @@ function ModeEnergyComparison({ entries }: Dataset<ModeEnergyEntry>) {
       ]}
       xAxis={energyX} yAxis={energyY} showExportTools={false}
       title="Mode energies along one relativistic orbit"
-      subtitle="The dashed curve tracks the total energy, including the rest energy."
     />
   );
 }
@@ -97,6 +96,8 @@ function LyapunovComparison({ entries }: Dataset<LyapunovEntry>) {
     label: lyapunovLabels[index] ?? entry.label,
     x: entry.t,
     y: entry.exponents.map((exponent) => exponent > 0 ? exponent : Number.NaN),
+    // Start with the generic and near-axis trajectories at the same anisotropy and energy.
+    visible: index === 2 || index === 4,
   }));
 
   return (
