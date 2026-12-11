@@ -100,25 +100,6 @@ export function remarkScientificMath(options?: RemarkScientificMathOptions) {
 
           node.value = modifiedValue;
           valueChanged = true;
-
-          if (firstId) {
-            node.data = node.data || {};
-            node.data.hProperties = node.data.hProperties || {};
-            node.data.hProperties.id = firstId;
-
-            const existingClassName = node.data.hProperties.className;
-            if (Array.isArray(existingClassName)) {
-              if (!existingClassName.includes('eq-anchor')) {
-                existingClassName.push('eq-anchor');
-              }
-            } else if (typeof existingClassName === 'string') {
-              if (!existingClassName.split(/\s+/).includes('eq-anchor')) {
-                node.data.hProperties.className = `${existingClassName} eq-anchor`;
-              }
-            } else {
-              node.data.hProperties.className = ['eq-anchor'];
-            }
-          }
         }
       }
 
@@ -128,10 +109,14 @@ export function remarkScientificMath(options?: RemarkScientificMathOptions) {
         valueChanged = true;
       }
 
-      // Keep remark-math's pre-populated hChildren in sync with updated node.value
-      if (valueChanged) {
-        node.data = node.data || {};
-        (node.data as any).hChildren = [{ type: 'text', value: node.value }];
+      // Keep remark-math's pre-populated hChildren in sync without clobbering its inner <code class="language-math"> element
+      if (valueChanged && node.data && Array.isArray((node.data as any).hChildren)) {
+        const firstChild = (node.data as any).hChildren[0];
+        if (firstChild && firstChild.type === 'element' && Array.isArray(firstChild.children)) {
+          firstChild.children = [{ type: 'text', value: node.value }];
+        } else {
+          (node.data as any).hChildren = [{ type: 'text', value: node.value }];
+        }
       }
 
       // Wrap labeled display math in an anchor container so id & class survive rehype-katex

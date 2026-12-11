@@ -11,6 +11,7 @@ import {
   getSyncState,
   setSyncState,
   subscribeSyncGroup,
+  formatScientific,
 } from '../../../lib/viz/index.ts';
 import type { ProvenanceMetadata } from '../../../lib/datasets/index.ts';
 import { VizFrame } from './VizFrame.tsx';
