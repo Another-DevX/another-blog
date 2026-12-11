@@ -18,8 +18,9 @@ resources:
 
 import Figure from '../../components/scientific/media/Figure.astro';
 import { OscillatorPlots } from '../../components/research/OscillatorPlots';
+import NewtonianSection from '../../components/research/NewtonianSection.astro';
 
-**Translation note.** We used AI to translate this post from the original Spanish monograph.
+**Translation note.** We used AI to translate this post from the original Spanish monograph. The worked examples were added for the web edition.
 
 ## Introduction
 
@@ -229,6 +230,14 @@ $$
 
 The equations of motion are integrated numerically using DOP853. Implementation and numerical validation details are given in the accompanying notebook. Hereafter we omit the tildes on the dimensionless variables.
 
+### Mode energies along one orbit
+
+Take $\alpha=1.5$ and a planar initial state $(x,y,p_x,p_y)=(1,1,1,-1)$. The dimensionless Newtonian mode energies are $e_x=(p_x^2+x^2)/2$ and $e_y=(p_y^2+\alpha y^2)/2$. At $t=0$ they are $1$ and $1.25$, with $\gamma=\sqrt{3}$. Equation (19) gives $\dot e_x=1/\sqrt{3}-1$ and $\dot e_y=\tfrac32(1-1/\sqrt{3})$, with derivatives taken with respect to dimensionless time. The $x$ mode energy starts by decreasing while the $y$ mode energy increases.
+
+Along the relativistic trajectory the Hamiltonian stays at $H/(mc^2)=\sqrt{3}+5/4$ to the precision of the integration. The sum $e_x+e_y$ generally varies because the quadratic Newtonian kinetic energy differs from the relativistic kinetic energy.
+
+<OscillatorPlots client:visible kind="energy" />
+
 ## Results and Discussion
 
 ### Comparison of Newtonian and Relativistic Dynamics
@@ -258,6 +267,18 @@ Poincaré sections for the Newtonian ($H_0=29$) and relativistic ($H=30$) oscill
 </Figure>
 
 The appearance of these structures marks a qualitative change in the dynamics. On its own it provides insufficient evidence of chaos.
+
+#### Building one Newtonian Poincaré curve
+
+Use $\alpha=1.5$ and start at $(x,y,p_x,p_y)=(2,0,0,\sqrt{54})$, so that $H_0=29$ in dimensionless units. The condition $y=0,\ p_y>0$ selects one crossing per $y$ period, at $t_n=2\pi n/\sqrt{1.5}$ for $n=0,1,2,\ldots$. The corresponding points in the section are
+
+$$
+(x_n,p_{x,n})=(2\cos t_n,-2\sin t_n).
+$$
+
+Every sampled pair lies on $x^2+p_x^2=4$. Increase the number of crossings to see how a single trajectory samples one of the invariant curves in Fig. [2](#fig-poincare-comparison).
+
+<NewtonianSection />
 
 ### Two-Dimensional Dynamics
 
@@ -309,6 +330,18 @@ The isotropic, axially symmetric, and generic anisotropic trajectories exhibit d
 The three-dimensional trajectory near the $z$ axis, with $\alpha=1.5$ and $\beta=2$, retains a positive exponent of approximately $7.16\times10^{-3}$ up to $T=20000$, providing evidence of persistent exponential instability.
 
 The coexistence of regular and unstable trajectories for the same configuration shows that the onset of chaos also depends on the initial conditions.
+
+#### Reading a finite-time Lyapunov estimate
+
+Compare the two fully anisotropic three-dimensional trajectories in Fig. [4](#fig-lyapunov). Both have $\alpha=1.5$, $\beta=2$, and $\mathcal E=30$, with different initial conditions. The notebook gives the following estimates in units of $\omega_x$.
+
+| Integration time $T$ | Generic trajectory | Trajectory near the $z$ axis |
+| ---: | ---: | ---: |
+| $1000$ | $3.95\times10^{-3}$ | $8.59\times10^{-3}$ |
+| $5000$ | $9.49\times10^{-4}$ | $8.23\times10^{-3}$ |
+| $20000$ | $3.47\times10^{-4}$ | $7.16\times10^{-3}$ |
+
+Both estimates are positive at $T=1000$. By $T=20000$ the generic estimate has fallen by a factor of about eleven, while the near-axis estimate remains close to its earlier values. That difference in convergence gives the finite-time evidence of persistent instability in the near-axis trajectory.
 
 ### Dependence on Energy and Anisotropy
 

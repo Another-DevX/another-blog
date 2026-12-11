@@ -77,8 +77,12 @@ def write_json(filename, payload):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--skip-sections", action="store_true", help="Regenerate phase portraits and Lyapunov data only."
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--skip-sections", action="store_true", help="Skip regenerating the Poincaré sections."
+    )
+    mode.add_argument(
+        "--mode-energy-only", action="store_true", help="Regenerate only the worked example of mode energies."
     )
     args = parser.parse_args()
     cells = json.loads(NOTEBOOK.read_text())["cells"]
@@ -102,6 +106,39 @@ def main():
         namespace["plt"].show = lambda: None
         for index in [3, 5, 17]:
             exec(compile("".join(cells[index]["source"]), f"notebook:cell-{index}", "exec"), namespace)
+
+        # Worked example in the planar invariant subspace, using the notebook integrator.
+        stiffness = (1.0, 1.5, 1.0)
+        initial = np.array([1.0, 1.0, 0.0, 1.0, -1.0, 0.0])
+        example = namespace["integrate_orbit"](
+            namespace["eom_rel"], initial, stiffness, t_max=12.0, n_pts=601,
+        )
+        if not example.success:
+            raise RuntimeError(example.message)
+        position, momentum = example.y[:3], example.y[3:]
+        potential = 0.5 * np.array(stiffness)[:, None] * position**2
+        mode_energy = 0.5 * momentum**2 + potential
+        total_energy = np.sqrt(1.0 + np.sum(momentum**2, axis=0)) + np.sum(potential, axis=0)
+        write_json(
+            "mode-energies.json",
+            {
+                "metadata": {
+                    **metadata,
+                    "timeResolution": "601 output samples, Δt = 0.02; DOP853 uses adaptive internal steps",
+                    "units": {"t": "1/ωₓ", "energy": "mc²"},
+                },
+                "entries": [{
+                    "alpha": stiffness[1],
+                    "initial": initial.tolist(),
+                    "t": example.t.tolist(),
+                    "ex": mode_energy[0].tolist(),
+                    "ey": mode_energy[1].tolist(),
+                    "h": total_energy.tolist(),
+                }],
+            },
+        )
+        if args.mode_energy_only:
+            return
 
         phase_entries = []
         integrate = namespace["integrate_orbit"]

@@ -13,6 +13,13 @@ interface PhaseEntry {
   px: number[];
 }
 
+interface ModeEnergyEntry {
+  t: number[];
+  ex: number[];
+  ey: number[];
+  h: number[];
+}
+
 interface LyapunovEntry {
   label: string;
   t: number[];
@@ -21,6 +28,8 @@ interface LyapunovEntry {
 
 type Dataset<Entry> = { metadata: ProvenanceMetadata; entries: Entry[] };
 
+const energyX: AxisConfig = { label: 'Dimensionless time', mathLabel: 't' };
+const energyY: AxisConfig = { label: 'Energy in units of mc²', mathLabel: 'E/(mc^2)' };
 const phaseX: AxisConfig = { label: 'Position x', mathLabel: 'x' };
 const phaseY: AxisConfig = { label: 'Momentum pₓ', mathLabel: 'p_x' };
 const lyapunovX: AxisConfig = { label: 'Time T', mathLabel: 'T', scale: 'log', domain: [100, 20000] };
@@ -33,6 +42,22 @@ const lyapunovLabels = [
   'Anisotropic 3D, near z',
 ];
 const referenceTimes = Array.from({ length: 200 }, (_, i) => 200 * 100 ** (i / 199));
+
+function ModeEnergyComparison({ entries }: Dataset<ModeEnergyEntry>) {
+  const orbit = entries[0];
+  return (
+    <ScientificPlot
+      series={[
+        { id: 'x-energy', label: 'Mode energy Eₓ', x: orbit.t, y: orbit.ex },
+        { id: 'y-energy', label: 'Mode energy Eᵧ', x: orbit.t, y: orbit.ey },
+        { id: 'total-energy', label: 'Relativistic Hamiltonian H', x: orbit.t, y: orbit.h, lineDash: [4, 3] },
+      ]}
+      xAxis={energyX} yAxis={energyY} showExportTools={false}
+      title="Mode energies along one relativistic orbit"
+      subtitle="The dashed curve tracks the total energy, including the rest energy."
+    />
+  );
+}
 
 function PhaseComparison({ entries }: Dataset<PhaseEntry>) {
   const [selected, setSelected] = useState(5);
@@ -101,10 +126,17 @@ function LyapunovComparison({ entries }: Dataset<LyapunovEntry>) {
   );
 }
 
-export function OscillatorPlots({ kind }: { kind: 'phase' | 'lyapunov' }) {
-  const [data, setData] = useState<Dataset<PhaseEntry> | Dataset<LyapunovEntry>>();
+const plotFiles = {
+  phase: { file: 'phase-portraits.json', label: 'phase portrait data' },
+  lyapunov: { file: 'lyapunov.json', label: 'Lyapunov data' },
+  energy: { file: 'mode-energies.json', label: 'mode energy data' },
+};
+
+export function OscillatorPlots({ kind }: { kind: keyof typeof plotFiles }) {
+  const [data, setData] = useState<Dataset<PhaseEntry> | Dataset<LyapunovEntry> | Dataset<ModeEnergyEntry>>();
   const [error, setError] = useState(false);
-  const url = '/research/relativistic-chaos/' + (kind === 'phase' ? 'phase-portraits.json' : 'lyapunov.json');
+  const { file, label } = plotFiles[kind];
+  const url = '/research/relativistic-chaos/' + file;
 
   useEffect(() => {
     const abort = new AbortController();
@@ -124,19 +156,16 @@ export function OscillatorPlots({ kind }: { kind: 'phase' | 'lyapunov' }) {
 
   return (
     <div className="not-prose my-5 text-textColor">
-      {data ? (
-        kind === 'phase' ? (
-          <PhaseComparison {...data as Dataset<PhaseEntry>} />
-        ) : (
-          <LyapunovComparison {...data as Dataset<LyapunovEntry>} />
-        )
-      ) : (
+      {data && kind === 'phase' && <PhaseComparison {...data as Dataset<PhaseEntry>} />}
+      {data && kind === 'lyapunov' && <LyapunovComparison {...data as Dataset<LyapunovEntry>} />}
+      {data && kind === 'energy' && <ModeEnergyComparison {...data as Dataset<ModeEnergyEntry>} />}
+      {!data && (
         <p role="status" className="text-sm text-textColor/70">
-          {error ? 'The interactive plot could not load. The figure above shows the same comparison.' : 'Loading the interactive plot…'}
+          {error ? 'The interactive plot could not load. The data are available below.' : 'Loading the interactive plot…'}
         </p>
       )}
       <a className="cactus-link text-sm" href={url} download>
-        Download {kind === 'phase' ? 'phase portrait data' : 'Lyapunov data'} (JSON)
+        Download {label} (JSON)
       </a>
     </div>
   );
