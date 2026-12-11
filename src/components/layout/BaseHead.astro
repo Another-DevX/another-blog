@@ -4,10 +4,25 @@
 import '../../styles/global.css';
 import type { SiteMeta } from '../../types';
 import { siteConfig } from '../../site.config';
+import { buildArticleJsonLd, buildScholarCitationMeta } from '../../utils/seo';
 
 type Props = SiteMeta;
 
-const { articleDate, description, ogImage, title } = Astro.props;
+const props = Astro.props;
+const {
+  articleDate,
+  updatedDate,
+  description,
+  ogImage,
+  title,
+  postType: _postType,
+  authors: _authors,
+  tags: _tags,
+  pdfUrl: _pdfUrl,
+  doi: _doi,
+  license: _license,
+  version: _version,
+} = props;
 
 const titleSeparator = '•';
 const siteTitle = `${title} ${titleSeparator} ${siteConfig.title}`;
@@ -17,6 +32,21 @@ const socialImageURL = new URL(
   ogImage ? ogImage : '/social-card.png',
   Astro.url
 ).href;
+
+const jsonLdContext = {
+  canonicalUrl: canonicalURL.href,
+  imageUrl: socialImageURL,
+  defaultAuthor: siteConfig.author,
+  siteName: siteConfig.title,
+};
+
+const scholarContext = {
+  siteUrl: Astro.site ?? Astro.url,
+  defaultAuthor: siteConfig.author,
+};
+
+const jsonLd = buildArticleJsonLd(props, jsonLdContext);
+const citationMeta = buildScholarCitationMeta(props, scholarContext);
 ---
 
 <!-- Global Metadata -->
@@ -71,6 +101,7 @@ const socialImageURL = new URL(
     <>
       <meta content={siteConfig.author} property='article:author' />
       <meta content={articleDate} property='article:published_time' />
+      {updatedDate && <meta content={updatedDate} property='article:modified_time' />}
     </>
   )
 }
@@ -84,3 +115,9 @@ const socialImageURL = new URL(
 
 <!-- Theme Color -->
 <meta content='' name='theme-color' />
+
+<!-- Highwire Press / Google Scholar Meta Tags -->
+{citationMeta.map((tag) => <meta name={tag.name} content={tag.content} />)}
+
+<!-- JSON-LD Structured Data -->
+{jsonLd && <script is:inline type='application/ld+json' set:html={JSON.stringify(jsonLd)} />}
