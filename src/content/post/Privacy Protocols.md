@@ -6,7 +6,7 @@ tags: ['Cryptography', 'Privacy']
 coverImage:
   src: '../../assets/covers/privacy-protocols.webp'
   srcLight: '../../assets/covers/privacy-protocols-light.webp'
-  alt: 'Minimalist cyan cryptographic Merkle tree with a golden zero-knowledge proof path and geometric shield ring on a dark background.'
+  alt: 'A Merkle tree with one highlighted path and a ring around a group of leaves.'
 ogImage: '/images/merkle_tree.jpg'
 ---
 
@@ -147,18 +147,16 @@ The following diagrams illustrate the transfer and swap flows in this model:
 
 **Transfer**
 
-<div class="sci-figure-container">
-  <img class="sci-figure-img sci-figure-img-light" width="8525" height="7720" alt="Untitled diagram-2026-01-04-163459" src="/images/privacy_protocols/diagram-1.png" />
-  <img class="sci-figure-img sci-figure-img-dark" width="8525" height="7720" alt="Untitled diagram-2026-01-04-163459" src="/images/privacy_protocols/diagram-1-dark.png" />
-</div>
+<a href="/images/privacy_protocols/diagram-1.png" aria-label="View full-size diagram: sequence diagram for a shielded transfer">
+  <img class="article-diagram" width="2400" height="2173" alt="Sequence diagram for a shielded transfer." src="/images/privacy_protocols/diagram-1.webp" loading="lazy" decoding="async" />
+</a>
 
 _A shielded transaction in which the sender spends existing notes and creates new output notes for the recipient and for change. The smart contract only verifies the proof and records the resulting commitments._
 
 **Swap**
-<div class="sci-figure-container">
-  <img class="sci-figure-img sci-figure-img-light" width="13180" height="14167" alt="Untitled diagram-2026-01-04-164117" src="/images/privacy_protocols/diagram-2.png" />
-  <img class="sci-figure-img sci-figure-img-dark" width="13180" height="14167" alt="Untitled diagram-2026-01-04-164117" src="/images/privacy_protocols/diagram-2-dark.png" />
-</div>
+<a href="/images/privacy_protocols/diagram-2.png" aria-label="View full-size diagram: sequence diagram for a shielded swap">
+  <img class="article-diagram" width="2232" height="2400" alt="Sequence diagram for a shielded swap." src="/images/privacy_protocols/diagram-2.webp" loading="lazy" decoding="async" />
+</a>
 
 
 _A shielded transaction in which the ZK Circuit enforces asset exchanging constraints. The smart contract acts solely as verifier and state updater._

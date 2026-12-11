@@ -288,8 +288,20 @@
   display: block;
 }
 
+.prose img.article-diagram {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  filter: url('/images/blog-diagram-palette.svg#light');
+}
+
+:root[data-theme='dark'] .prose img.article-diagram {
+  filter: url('/images/blog-diagram-palette.svg#dark');
+}
+
 /* Gentle glare reduction for generic prose images lacking an explicit dark variant */
-:root[data-theme='dark'] .prose img:not(.sci-figure-img):not(.md_image) {
+:root[data-theme='dark'] .prose img:not(.sci-figure-img):not(.md_image):not(.article-diagram) {
   filter: brightness(0.9) contrast(1.04);
 }
 

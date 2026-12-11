@@ -6,7 +6,7 @@ tags: ['Cryptography', 'Math']
 coverImage:
   src: '../../assets/covers/ecdsa.webp'
   srcLight: '../../assets/covers/ecdsa-light.webp'
-  alt: 'Minimalist cyan elliptic curve with a golden secant line intersecting points on a dark coordinate grid.'
+  alt: 'An elliptic curve, a secant through three points, and a dashed line to the reflected point.'
 ogImage: '/images/ECDSA.png'
 ---
 
@@ -18,7 +18,7 @@ Where $a$ and $b$ are constants that determine the shape of the curve.
 
 These type of curves are used on crypto-systems like **ECDSA (Elliptic Curve Digital Signature Algorithm)** due to the difficulty of solving the **ECDLP (Elliptic Curve Discrete Logarithm Problem)**.
 
-<img src="/images/ECDSA.svg" alt="Eliptic Curve with projective plane" class="md_image" />
+<img src="/images/ECDSA.svg" alt="An elliptic curve drawn with its projective construction lines." class="article-diagram" width="1050" height="1480" loading="lazy" decoding="async" />
 
 
 # 1. Elliptic curves in cryptography
@@ -96,7 +96,7 @@ k\cdot P = \sum_{n=1}^{k} P \oplus P \qquad (\text{mod } p)
 $$
 
 
-<img src="/images/EC_op.png" alt="Eliptic Curve operations" class="md_image" />
+<img src="/images/EC_op.png" alt="Four panels illustrate secant lines and special cases of elliptic-curve point addition." class="article-diagram" width="1360" height="412" loading="lazy" decoding="async" />
 
 # 3. The security of Elliptic Curves: ECDLP (Elliptic Curve Discrete Logarithm Problem)
 The security on this signature scheme relies entirely on the **ECDLP**, which is defined as follows:
