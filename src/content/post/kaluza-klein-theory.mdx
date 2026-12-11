@@ -12,7 +12,7 @@ resources:
 ---
 
 import Figure from '../../components/scientific/media/Figure.astro';
-import CompactificationExplorer from '../../components/research/CompactificationExplorer.astro';
+import FiberActionExplorer from '../../components/research/FiberActionExplorer.astro';
 
 **Geometric Unification of Gravitation and Electromagnetism: Kaluza–Klein Theory**
 
@@ -178,6 +178,8 @@ $$
 
 Over a sufficiently small region $U\subset M$, the fibers can be identified with a common model space $F$. The union of fibers over $U$ can then be described as $\pi^{-1}(U)\simeq U\times F$, although the total space need not be a product \[[5](#ref-baez1994), [3](#ref-nakahara2003)\].
 
+### Circular fibers
+
 Having introduced a fifth dimension to incorporate electromagnetism into the geometry, we seek to retain a four-dimensional physical description. The cylindrical condition guarantees that the fields depend only on $x^k$, while leaving open why the extra dimension is absent from direct observation. Following Klein's hypothesis, we assume that the extra dimension is compact and has a very small physical extent \[[2](#ref-klein1926), [4](#ref-overduin1997)\]. We impose the periodic identification
 
 <span id="eq-periodicity"></span>
@@ -198,8 +200,6 @@ Compactification of the fifth coordinate. Identifying the endpoints of the inter
   </Fragment>
 </Figure>
 
-<CompactificationExplorer />
-
 To recover four-dimensional spacetime, we consider the projection
 
 $$
@@ -217,14 +217,20 @@ $$
 
 The extra dimension is thereby incorporated as a circular fiber over each point in spacetime, while retaining the four-dimensional description (Fig. [2](#fig-fiber-bundle)).
 
-The points of a fiber can be represented by $z=e^{i\xi/R}$. The group
+### The U(1) action on a fiber
+
+Fix a base point $p$ and write a point on its circle as $z=e^{i\xi/R}$. The group of unit complex numbers is
 
 $$
 U(1)=\{e^{i\alpha}:\alpha\in\mathbb{R}\}
 \tag{18}
 $$
 
-acts on the fiber by rotations $z\mapsto e^{i\alpha}z$. Each rotation shifts the coordinate $\xi$ by $R\alpha$. A unique element of $U(1)$ takes any point on a fiber to any other. If these rotations define a smooth group action on all fibers, the manifold $\mathcal{M}_5$ is a principal $U(1)$ bundle over $\mathcal{M}_4$ \[[3](#ref-nakahara2003)\].
+Multiplication by $e^{i\alpha}$ takes $z$ to $e^{i\alpha}z$. It adds $\alpha$ to the angle $\xi/R$, or $R\alpha$ to $\xi$ modulo $2\pi R$. The two points project to the same $p$. Move the slider to apply this rotation.
+
+<FiberActionExplorer />
+
+For any two points on the same fiber, a unique element of $U(1)$ carries the first to the second. If these rotations define a smooth group action on all fibers, $\mathcal{M}_5$ is a principal $U(1)$ bundle over $\mathcal{M}_4$ \[[3](#ref-nakahara2003)\].
 
 <Figure id="fig-fiber-bundle" number={2} src="/figures/kaluza-klein/fiber-bundle.svg"
   alt="Three circular fibers project to three base points. Each fiber shows a different rotation of its coordinate origin.">
@@ -235,7 +241,9 @@ Circular fibers over different points of $\mathcal{M}_4$. Rotations allow the or
   </Fragment>
 </Figure>
 
-We can choose the origin of the angular coordinate independently on each fiber. A rotation whose angle depends on position $x^k$ induces the coordinate change
+### Local rotations and the gauge transformation
+
+The rotation can also be used to change the angular coordinate assigned to the same point on a fiber. Choose a smooth angle $\alpha(x^k)$ on a patch of the base and set $z'=e^{i\alpha(x^k)}z$. Writing the shift as $R\alpha=-\kappa\chi$ gives the coordinate change
 
 <span id="eq-fiber-rotation"></span>
 
@@ -245,8 +253,6 @@ x'^k&=x^k, && \qquad \text{(19)} \\
 \xi'&=\xi-\kappa\chi(x^k), && \qquad \text{(20)}
 \end{aligned}
 $$
-
-where $\chi$ is a smooth function and we have parametrized the angle by $R\alpha=-\kappa\chi$.
 
 Substituting $d\xi=d\xi'+\kappa\partial_j\chi\,dx^j$ into the line element [(10)](#eq-metric) gives
 

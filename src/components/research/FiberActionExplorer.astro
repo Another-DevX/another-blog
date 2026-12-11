@@ -1,0 +1,101 @@
+<fiber-action-explorer aria-label="Interactive U(1) rotation" class="not-prose my-7 block border-y border-themeBorder py-4 text-textColor">
+  <div class="grid items-center gap-4 sm:grid-cols-[minmax(0,13rem)_1fr]">
+    <div class="mx-auto w-full max-w-[13rem]">
+      <svg viewBox="0 0 200 180" class="block w-full" role="img"
+        aria-label="A point and its rotated image lie on a circle above the same base point">
+        <circle cx="100" cy="63" r="49" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" />
+        <path d="M100 112v28" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="3 4" />
+        <path data-angle-arc d="M133 63 A33 33 0 0 0 116.5 34.42" class="stroke-accent" fill="none" stroke-width="1.5" />
+        <circle data-start cx="149" cy="63" r="6" class="fill-bgColor stroke-textColor" stroke-width="1.5" />
+        <circle data-rotated cx="124.5" cy="20.56" r="4" class="fill-accent" />
+        <circle cx="100" cy="141" r="3" fill="currentColor" />
+        <text x="100" y="164" text-anchor="middle" fill="currentColor" font-size="13">Fixed base point p</text>
+      </svg>
+      <div class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+        <span><span aria-hidden="true" class="mr-1 inline-block size-2 rounded-full border border-textColor"></span>Initial point</span>
+        <span><span aria-hidden="true" class="mr-1 inline-block size-2 rounded-full bg-accent"></span>Rotated point</span>
+      </div>
+    </div>
+
+    <div class="min-w-0 space-y-3">
+      <label class="block text-sm font-semibold">
+        Rotation angle α
+        <input data-angle type="range" min="-180" max="180" value="60" step="5"
+          class="mt-1 block w-full accent-[hsl(var(--theme-accent))]" />
+      </label>
+      <output data-angles class="block text-sm tabular-nums">0° + 60° → 60° on the fiber</output>
+      <details class="border-t border-themeBorder pt-2 text-sm">
+        <summary class="cursor-pointer">Initial coordinate and metric scale</summary>
+        <div class="mt-2 space-y-2">
+          <label class="block">
+            Initial coordinate ξ/(2πR)
+            <input data-phase type="range" min="0" max="1" value="0" step="0.01"
+              class="block w-full accent-[hsl(var(--theme-accent))]" />
+          </label>
+          <label class="block">
+            Metric scale φ
+            <input data-metric type="range" min="0.25" max="3" value="1" step="0.05"
+              class="block w-full accent-[hsl(var(--theme-accent))]" />
+          </label>
+          <output data-circumference class="block tabular-nums">For R = 1, the coordinate period is 6.28 and the physical circumference is 6.28.</output>
+        </div>
+      </details>
+    </div>
+  </div>
+</fiber-action-explorer>
+
+<script>
+  const fullTurn = 2 * Math.PI;
+
+  function pointOnFiber(phase: number, radius: number) {
+    return [100 + radius * Math.cos(phase), 63 - radius * Math.sin(phase)];
+  }
+
+  function moveMarker(marker: Element, phase: number) {
+    const [x, y] = pointOnFiber(phase, 49);
+    marker.setAttribute('cx', x.toFixed(2));
+    marker.setAttribute('cy', y.toFixed(2));
+  }
+
+  class FiberActionExplorer extends HTMLElement {
+    connectedCallback() {
+      const angle = this.querySelector<HTMLInputElement>('[data-angle]');
+      const phase = this.querySelector<HTMLInputElement>('[data-phase]');
+      const metric = this.querySelector<HTMLInputElement>('[data-metric]');
+      const initial = this.querySelector('[data-start]');
+      const rotated = this.querySelector('[data-rotated]');
+      const arc = this.querySelector('[data-angle-arc]');
+      const angles = this.querySelector('[data-angles]');
+      const circumference = this.querySelector('[data-circumference]');
+      if (!angle || !phase || !metric || !initial || !rotated || !arc || !angles || !circumference) return;
+
+      const update = () => {
+        const initialDegrees = (phase.valueAsNumber % 1) * 360;
+        const rotation = angle.valueAsNumber;
+        const rotatedDegrees = (initialDegrees + rotation + 360) % 360;
+        const startPhase = initialDegrees * Math.PI / 180;
+        const endPhase = rotatedDegrees * Math.PI / 180;
+        const [arcStartX, arcStartY] = pointOnFiber(startPhase, 33);
+        const [arcEndX, arcEndY] = pointOnFiber(endPhase, 33);
+
+        moveMarker(initial, startPhase);
+        moveMarker(rotated, endPhase);
+        arc.setAttribute('d', rotation === 0 ? '' :
+          'M ' + arcStartX + ' ' + arcStartY + ' A 33 33 0 0 ' +
+          (rotation > 0 ? 0 : 1) + ' ' + arcEndX + ' ' + arcEndY);
+
+        angle.setAttribute('aria-valuetext', rotation + ' degrees');
+        angles.textContent = Number(initialDegrees.toFixed(1)) + '° ' + (rotation < 0 ? '−' : '+') + ' ' +
+          Math.abs(rotation) + '° → ' + Number(rotatedDegrees.toFixed(1)) + '° on the fiber';
+        circumference.textContent = 'For R = 1, the coordinate period is ' + fullTurn.toFixed(2) +
+          ' and the physical circumference is ' + (fullTurn * metric.valueAsNumber).toFixed(2) + '.';
+      };
+      this.oninput = update;
+      update();
+    }
+  }
+
+  if (!customElements.get('fiber-action-explorer')) {
+    customElements.define('fiber-action-explorer', FiberActionExplorer);
+  }
+</script>
