@@ -10,18 +10,44 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { ogImage, title, description, updatedDate, publishDate } = post.data;
+const {
+  ogImage,
+  title,
+  description,
+  updatedDate,
+  publishDate,
+  postType,
+  authors,
+  tags,
+  doi,
+  license,
+  version,
+  tocMaxDepth,
+  resources,
+} = post.data;
 const socialImage = ogImage ?? `/og-image/${post.id}.png`;
-const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
-const { headings } = await render(post);
+
+const { headings, remarkPluginFrontmatter } = await render(post);
+const readingTime =
+  typeof remarkPluginFrontmatter?.readingTime === 'string'
+    ? remarkPluginFrontmatter.readingTime
+    : undefined;
 ---
 
 <PageLayout
   meta={{
-    articleDate,
+    articleDate: publishDate.toISOString(),
+    updatedDate: updatedDate?.toISOString(),
     description,
     ogImage: socialImage,
     title,
+    postType,
+    authors,
+    tags,
+    pdfUrl: resources?.pdf,
+    doi,
+    license: license ?? resources?.license,
+    version,
   }}
 >
   <div class='gap-x-10 lg:flex lg:items-start'>
@@ -34,17 +60,119 @@ const { headings } = await render(post);
             text: title,
           }}
           headings={headings}
+          maxHeadingLevel={tocMaxDepth}
         />
       )
     }
     <article class='flex-grow break-words' data-pagefind-body>
-      <div id='blog-hero'><Masthead content={post} /></div>
+      <div id='blog-hero'><Masthead content={post} readingTime={readingTime} /></div>
       <div
         class='prose prose-cactus mt-12 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent'
       >
         <slot />
       </div>
-      <a class="text-accent hover:underline"   href={`${GITHUB_REPO}/blob/main/src/content/post/${post.id}.md`}  target="_blank">Feel free to contribute or suggest corrections here</a>
+
+      <!-- Stage 2 integration hook: wire ResearchResources.astro here or via named slot="resources" -->
+      {
+        Astro.slots.has('resources') ? (
+          <slot name='resources' />
+        ) : resources &&
+          (resources.pdf ||
+            resources.repo ||
+            resources.notebook ||
+            resources.dataset ||
+            resources.reproductionScripts ||
+            resources.supplementary ||
+            (resources.externalRefs && resources.externalRefs.length > 0) ||
+            resources.license ||
+            (resources.versionHistory && resources.versionHistory.length > 0)) ? (
+          <section
+            aria-label='Research resources'
+            class='mt-10 rounded-sm border border-themeBorder bg-surface p-5 font-mono text-xs'
+          >
+            <h2 class='mb-3 font-semibold text-textColor'>Research Resources</h2>
+            <ul class='flex flex-wrap gap-x-4 gap-y-2'>
+              {resources.pdf && (
+                <li>
+                  <a href={resources.pdf} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    PDF
+                  </a>
+                </li>
+              )}
+              {resources.repo && (
+                <li>
+                  <a href={resources.repo} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    Code Repo
+                  </a>
+                </li>
+              )}
+              {resources.notebook && (
+                <li>
+                  <a href={resources.notebook} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    Notebook
+                  </a>
+                </li>
+              )}
+              {resources.dataset && (
+                <li>
+                  <a href={resources.dataset} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    Dataset
+                  </a>
+                </li>
+              )}
+              {resources.reproductionScripts && (
+                <li>
+                  <a href={resources.reproductionScripts} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    Reproduction Scripts
+                  </a>
+                </li>
+              )}
+              {resources.supplementary && (
+                <li>
+                  <a href={resources.supplementary} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    Supplementary
+                  </a>
+                </li>
+              )}
+              {resources.externalRefs?.map((ref) => (
+                <li>
+                  <a href={ref.url} class='cactus-link' target='_blank' rel='noopener noreferrer'>
+                    {ref.label}
+                  </a>
+                </li>
+              ))}
+              {resources.license && <li>License: {resources.license}</li>}
+            </ul>
+            {resources.versionHistory && resources.versionHistory.length > 0 && (
+              <div class='mt-3 border-t border-themeBorder pt-2 text-textColor/75'>
+                <span class='font-semibold text-textColor'>Version History:</span>{' '}
+                {resources.versionHistory.map((v, i) => (
+                  <span>
+                    {v.version} ({v.date}){v.notes ? ` — ${v.notes}` : ''}
+                    {i < resources.versionHistory!.length - 1 ? '; ' : ''}
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : null
+      }
+
+      {
+        (() => {
+          const normalizedFilePath = post.filePath
+            ? post.filePath.replace(/^\/+/, '')
+            : `src/content/post/${post.id}.md`;
+          const githubEditUrl = `${GITHUB_REPO}/blob/main/${normalizedFilePath}`;
+          return (
+            <div class='mt-6'>
+              <a class='text-accent hover:underline' href={githubEditUrl} target='_blank' rel='noopener noreferrer'>
+                Feel free to contribute or suggest corrections here
+              </a>
+            </div>
+          );
+        })()
+      }
     </article>
   </div>
   <button
@@ -74,17 +202,20 @@ const { headings } = await render(post);
   const scrollBtn = document.getElementById('to-top-btn') as HTMLButtonElement;
   const targetHeader = document.getElementById('blog-hero') as HTMLDivElement;
 
-  function callback(entries: IntersectionObserverEntry[]) {
-    entries.forEach((entry) => {
-      // only show the scroll to top button when the heading is out of view
-      scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+  if (scrollBtn && targetHeader) {
+    function callback(entries: IntersectionObserverEntry[]) {
+      entries.forEach((entry) => {
+        // only show the scroll to top button when the heading is out of view
+        scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+      });
+    }
+
+    scrollBtn.addEventListener('click', () => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.documentElement.scrollTo({ behavior: prefersReducedMotion ? 'auto' : 'smooth', top: 0 });
     });
+
+    const observer = new IntersectionObserver(callback);
+    observer.observe(targetHeader);
   }
-
-  scrollBtn.addEventListener('click', () => {
-    document.documentElement.scrollTo({ behavior: 'smooth', top: 0 });
-  });
-
-  const observer = new IntersectionObserver(callback);
-  observer.observe(targetHeader);
 </script>

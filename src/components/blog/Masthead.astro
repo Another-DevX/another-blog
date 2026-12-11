@@ -4,79 +4,164 @@ import type { CollectionEntry } from "astro:content";
 import FormattedDate from "../FormattedDate.astro";
 
 interface Props {
-	content: CollectionEntry<"post">;
+  content: CollectionEntry<"post">;
+  readingTime?: string | undefined;
 }
 
-const {
-	content: { data },
-} = Astro.props;
+const { content, readingTime } = Astro.props;
+const { data } = content;
+
+const resolvedReadingTime = readingTime ?? (data as { readingTime?: string }).readingTime;
 
 const dateTimeOptions: Intl.DateTimeFormatOptions = {
-	month: "long",
+  month: "long",
 };
+
+const postTypeLabels: Record<string, string> = {
+  'research-note': 'Research Note',
+  'technical-note': 'Technical Note',
+  'article': 'Article',
+  'tutorial': 'Tutorial',
+  'experiment': 'Experiment',
+};
+
+const hasBadges =
+  data.postType ||
+  data.status ||
+  data.version ||
+  Boolean(data.peerReviewed) ||
+  data.license;
 ---
 
 {
-	data.coverImage && (
-		<div class="mb-6 aspect-[16/9]">
-			<Image
-				alt={data.coverImage.alt}
-				class="object-cover"
-				fetchpriority="high"
-				loading="eager"
-				src={data.coverImage.src}
-			/>
-		</div>
-	)
+  data.coverImage && (
+    <div class="mb-6 aspect-[16/9]">
+      <Image
+        alt={data.coverImage.alt}
+        class="object-cover"
+        fetchpriority="high"
+        loading="eager"
+        src={data.coverImage.src}
+      />
+    </div>
+  )
 }
+
+{
+  hasBadges && (
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+      {data.postType && (
+        <span class="rounded-sm border border-themeBorder bg-surface px-2 py-0.5 font-mono text-xs text-accent">
+          {postTypeLabels[data.postType] ?? data.postType}
+        </span>
+      )}
+      {data.status && (
+        <span class="rounded-sm border border-themeBorder bg-bgColor px-2 py-0.5 font-mono text-xs text-textColor/80 capitalize">
+          {data.status}
+        </span>
+      )}
+      {data.version && (
+        <span class="rounded-sm border border-themeBorder bg-surface px-2 py-0.5 font-mono text-xs text-textColor/75">
+          {data.version.toLowerCase().startsWith('v') ? data.version : `v${data.version}`}
+        </span>
+      )}
+      {data.peerReviewed === true && (
+        <span class="rounded-sm border border-themeBorder bg-surface px-2 py-0.5 font-mono text-xs text-textColor/75">
+          Peer-reviewed
+        </span>
+      )}
+      {typeof data.peerReviewed === 'string' && data.peerReviewed && (
+        <span class="rounded-sm border border-themeBorder bg-surface px-2 py-0.5 font-mono text-xs text-textColor/75">
+          {data.peerReviewed}
+        </span>
+      )}
+      {data.license && (
+        <span class="rounded-sm border border-themeBorder bg-surface px-2 py-0.5 font-mono text-xs text-textColor/75">
+          License: {data.license}
+        </span>
+      )}
+    </div>
+  )
+}
+
 {data.draft ? <span class="text-base text-red-500">(Draft)</span> : null}
 <h1 class="title" id={data.title}>
-	{data.title}
+  {data.title}
 </h1>
-<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-	<p class="font-semibold">
-		<FormattedDate date={data.publishDate} dateTimeOptions={dateTimeOptions} /> /{" "}
-		{/* @ts-ignore:next-line. TODO: add reading time to collection schema? */}
-		{data.readingTime}
-	</p>
-	{
-		data.updatedDate && (
-			<span class="rounded-lg bg-quote/5 px-2 py-1 text-quote">
-				Updated:
-				<FormattedDate class="ms-1" date={data.updatedDate} dateTimeOptions={dateTimeOptions} />
-			</span>
-		)
-	}
+
+{
+  data.authors && data.authors.length > 0 && (
+    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-textColor/85">
+      {data.authors.map((author, i) => (
+        <span class="inline-flex items-center gap-1.5">
+          {author.url ? (
+            <a href={author.url} class="cactus-link" target="_blank" rel="noopener noreferrer">
+              {author.name}
+            </a>
+          ) : (
+            <span>{author.name}</span>
+          )}
+          {author.affiliation && <span class="text-textColor/60">({author.affiliation})</span>}
+          {author.orcid && (
+            <a
+              href={author.orcid.startsWith('http') ? author.orcid : `https://orcid.org/${author.orcid}`}
+              class="cactus-link font-mono text-xs text-accent"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ORCID
+            </a>
+          )}
+          {i < data.authors.length - 1 && <span class="text-textColor/40">,</span>}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+<div class:list={["flex flex-wrap items-center gap-x-3 gap-y-2", data.authors?.length && "mt-2"]}>
+  <p class="font-semibold">
+    <FormattedDate date={data.publishDate} dateTimeOptions={dateTimeOptions} />
+    {resolvedReadingTime && <>{" / "}{resolvedReadingTime}</>}
+  </p>
+  {
+    data.updatedDate && (
+      <span class="rounded-lg bg-quote/5 px-2 py-1 text-quote">
+        Updated:
+        <FormattedDate class="ms-1" date={data.updatedDate} dateTimeOptions={dateTimeOptions} />
+      </span>
+    )
+  }
 </div>
 {
-	!!data.tags?.length && (
-		<div class="mt-2">
-			<svg
-				aria-hidden="true"
-				class="inline-block h-6 w-6"
-				fill="none"
-				focusable="false"
-				stroke="currentColor"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				stroke-width="1.5"
-				viewBox="0 0 24 24"
-				xmlns="http://www.w3.org/2000/svg"
-			>
-				<path d="M0 0h24v24H0z" fill="none" stroke="none" />
-				<path d="M7.859 6h-2.834a2.025 2.025 0 0 0 -2.025 2.025v2.834c0 .537 .213 1.052 .593 1.432l6.116 6.116a2.025 2.025 0 0 0 2.864 0l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-6.117 -6.116a2.025 2.025 0 0 0 -1.431 -.593z" />
-				<path d="M17.573 18.407l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-7.117 -7.116" />
-				<path d="M6 9h-.01" />
-			</svg>
-			{data.tags.map((tag, i) => (
-				<>
-					{/* prettier-ignore */}
-					<span class="contents">
-						<a aria-label={`View more blogs with the tag ${tag}`} class="cactus-link inline-block before:content-['#']" data-pagefind-filter="tag" href={`/tags/${tag}/`}>{tag}
-						</a>{i < data.tags.length - 1 && ", "}
-					</span>
-				</>
-			))}
-		</div>
-	)
+  !!data.tags?.length && (
+    <div class="mt-2">
+      <svg
+        aria-hidden="true"
+        class="inline-block h-6 w-6"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.5"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M0 0h24v24H0z" fill="none" stroke="none" />
+        <path d="M7.859 6h-2.834a2.025 2.025 0 0 0 -2.025 2.025v2.834c0 .537 .213 1.052 .593 1.432l6.116 6.116a2.025 2.025 0 0 0 2.864 0l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-6.117 -6.116a2.025 2.025 0 0 0 -1.431 -.593z" />
+        <path d="M17.573 18.407l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-7.117 -7.116" />
+        <path d="M6 9h-.01" />
+      </svg>
+      {data.tags.map((tag, i) => (
+        <>
+          {/* prettier-ignore */}
+          <span class="contents">
+            <a aria-label={`View more blogs with the tag ${tag}`} class="cactus-link inline-block before:content-['#']" data-pagefind-filter="tag" href={`/tags/${tag}/`}>{tag}
+            </a>{i < data.tags.length - 1 && ", "}
+          </span>
+        </>
+      ))}
+    </div>
+  )
 }
