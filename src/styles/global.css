@@ -8,15 +8,15 @@
   :root,
   :root[data-theme='dark'] {
     color-scheme: dark;
-    /* Deep rich near-black palette with subtle elevated surface depth */
-    --theme-bg: 220 14% 5%;
+    /* Pure AMOLED black dark palette */
+    --theme-bg: 0 0% 0%;
     --theme-link: 330 49% 67%;
-    --theme-text: 220 6% 83%;
+    --theme-text: 220 5% 83%;
     --theme-accent: 111 100% 54%;
     --theme-accent-2: 0 0% 94%;
     --theme-quote: 102 100% 86%;
-    --theme-surface: 222 15% 8.5%;
-    --theme-border: 220 10% 19%;
+    --theme-surface: 0 0% 5%;
+    --theme-border: 0 0% 18%;
     --h2-color: #81c784;
     --h3-color: #a5d6a7;
     --h4-color: #c8e6c9;
@@ -27,15 +27,15 @@
 
   :root[data-theme='light'] {
     color-scheme: light;
-    /* Soft warm paper light palette (low glare for long reading) */
-    --theme-bg: 42deg 22% 92%;
-    --theme-link: 172deg 26% 32%;
-    --theme-text: 210deg 14% 14%;
-    --theme-accent: 351deg 66% 44%;
-    --theme-accent-2: 210deg 16% 8%;
-    --theme-quote: 351deg 66% 44%;
-    --theme-surface: 42deg 24% 95%;
-    --theme-border: 38deg 14% 78%;
+    /* Calm muted warm parchment light palette with deep purple accent */
+    --theme-bg: 38deg 18% 87%;
+    --theme-link: 258deg 45% 42%;
+    --theme-text: 220deg 14% 13%;
+    --theme-accent: 272deg 58% 42%;
+    --theme-accent-2: 220deg 16% 8%;
+    --theme-quote: 272deg 48% 40%;
+    --theme-surface: 38deg 20% 91%;
+    --theme-border: 36deg 12% 72%;
     --h2-color: hsl(var(--theme-accent));
     --h3-color: hsl(var(--theme-accent));
     --h4-color: hsl(var(--theme-accent));
