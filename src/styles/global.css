@@ -8,15 +8,15 @@
   :root,
   :root[data-theme='light'] {
     color-scheme: light;
-    /* Warm lab-paper light palette */
-    --theme-bg: 48deg 25% 97%;
-    --theme-link: 172deg 22% 36%;
-    --theme-text: 210deg 12% 14%;
-    --theme-accent: 351deg 66% 46%;
-    --theme-accent-2: 210deg 14% 8%;
-    --theme-quote: 351deg 66% 46%;
-    --theme-surface: 48deg 30% 99%;
-    --theme-border: 40deg 12% 83%;
+    /* Soft warm paper light palette (low glare for long reading) */
+    --theme-bg: 42deg 22% 92%;
+    --theme-link: 172deg 26% 32%;
+    --theme-text: 210deg 14% 14%;
+    --theme-accent: 351deg 66% 44%;
+    --theme-accent-2: 210deg 16% 8%;
+    --theme-quote: 351deg 66% 44%;
+    --theme-surface: 42deg 24% 95%;
+    --theme-border: 38deg 14% 78%;
     --h2-color: hsl(var(--theme-accent));
     --h3-color: hsl(var(--theme-accent));
     --h4-color: hsl(var(--theme-accent));

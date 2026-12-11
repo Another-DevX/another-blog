@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import FormattedDate from "../FormattedDate.astro";
 import type { HTMLTag, Polymorphic } from "astro/types";
@@ -9,45 +10,67 @@ type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
 };
 
 const { as: Tag = "div", post, withDesc = false } = Astro.props;
+const showCover = Boolean(withDesc && post.data.coverImage);
 ---
 
 <FormattedDate
 	class="min-w-[112px] shrink-0 pt-0.5 font-mono text-xs tabular-nums text-textColor/55"
 	date={post.data.publishDate}
 />
-<div class="min-w-0">
-	<Tag class="text-base font-medium leading-snug text-textColor">
-		{post.data.draft && <span class="me-1 font-mono text-xs text-red-500">(Draft)</span>}
-		<a
-			class="transition-colors hover:text-accent"
-			data-astro-prefetch
-			href={`/posts/${post.id}/`}
-		>
-			{post.data.title}
-		</a>
-	</Tag>
+<div class:list={["min-w-0", showCover && "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5"]}>
+	<div class="min-w-0 flex-1">
+		<Tag class="text-base font-medium leading-snug text-textColor">
+			{post.data.draft && <span class="me-1 font-mono text-xs text-red-500">(Draft)</span>}
+			<a
+				class="transition-colors hover:text-accent"
+				data-astro-prefetch
+				href={`/posts/${post.id}/`}
+			>
+				{post.data.title}
+			</a>
+		</Tag>
+		{
+			withDesc && post.data.description && (
+				<p class="mt-1 line-clamp-2 text-sm leading-relaxed text-textColor/70">
+					{post.data.description}
+				</p>
+			)
+		}
+		{
+			withDesc && !!post.data.tags?.length && (
+				<ul aria-label={`Tags for ${post.data.title}`} class="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-[0.7rem] text-textColor/50">
+					{post.data.tags.map((tag) => (
+						<li>
+							<a
+								class="transition-colors hover:text-accent"
+								data-astro-prefetch
+								href={`/tags/${tag}/`}
+							>
+								#{tag}
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</div>
 	{
-		withDesc && post.data.description && (
-			<p class="mt-1 line-clamp-2 text-sm leading-relaxed text-textColor/70">
-				{post.data.description}
-			</p>
-		)
-	}
-	{
-		withDesc && !!post.data.tags?.length && (
-			<ul aria-label={`Tags for ${post.data.title}`} class="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-[0.7rem] text-textColor/50">
-				{post.data.tags.map((tag) => (
-					<li>
-						<a
-							class="transition-colors hover:text-accent"
-							data-astro-prefetch
-							href={`/tags/${tag}/`}
-						>
-							#{tag}
-						</a>
-					</li>
-				))}
-			</ul>
+		showCover && post.data.coverImage && (
+			<a
+				aria-hidden="true"
+				class="block aspect-[16/10] w-full shrink-0 overflow-hidden rounded-sm border border-themeBorder/70 bg-surface sm:w-32"
+				data-astro-prefetch
+				href={`/posts/${post.id}/`}
+				tabindex="-1"
+			>
+				<Image
+					alt={post.data.coverImage.alt}
+					class="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+					loading="lazy"
+					src={post.data.coverImage.src}
+					width={256}
+				/>
+			</a>
 		)
 	}
 </div>
