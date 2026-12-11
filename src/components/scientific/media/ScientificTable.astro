@@ -1,0 +1,172 @@
+---
+import { getWidthClass, buildAlignAttributes, type MediaWidth, type TableAlign } from './media-utils';
+
+export interface Props {
+	id?: string;
+	number?: string | number;
+	caption?: string;
+	width?: MediaWidth;
+	align?: TableAlign[];
+	captionPosition?: 'top' | 'bottom';
+	class?: string;
+}
+
+const {
+	id,
+	number,
+	caption,
+	width = 'prose',
+	align,
+	captionPosition = 'top',
+	class: className,
+} = Astro.props;
+
+const widthClass = getWidthClass(width);
+const alignAttrs = buildAlignAttributes(align);
+
+const hasCaption = number !== undefined || caption || Astro.slots.has('caption') || id;
+---
+
+<figure id={id} class:list={['sci-table my-6', widthClass, className]}>
+	{hasCaption && captionPosition === 'top' && (
+		<figcaption class="sci-table-caption mb-2 text-sm text-textColor/85">
+			<div class="sci-table-caption-text inline">
+				{number !== undefined && (
+					id ? (
+						<a href={`#${id}`} class="sci-table-label sci-table-anchor font-semibold text-accent-2 hover:underline">
+							Table {number}
+						</a>
+					) : (
+						<span class="sci-table-label font-semibold text-accent-2">Table {number}</span>
+					)
+				)}
+				{number !== undefined && (caption || Astro.slots.has('caption')) && <span class="mr-1">.</span>}
+				{id && number === undefined && !caption && !Astro.slots.has('caption') && (
+					<a href={`#${id}`} class="sci-table-anchor font-semibold text-accent-2 hover:underline">#</a>
+				)}
+				{caption}
+				<slot name="caption" />
+			</div>
+		</figcaption>
+	)}
+
+	<div class="sci-table-wrap overflow-x-auto" {...alignAttrs}>
+		<slot />
+	</div>
+
+	{hasCaption && captionPosition === 'bottom' && (
+		<figcaption class="sci-table-caption mt-2 text-sm text-textColor/85">
+			<div class="sci-table-caption-text inline">
+				{number !== undefined && (
+					id ? (
+						<a href={`#${id}`} class="sci-table-label sci-table-anchor font-semibold text-accent-2 hover:underline">
+							Table {number}
+						</a>
+					) : (
+						<span class="sci-table-label font-semibold text-accent-2">Table {number}</span>
+					)
+				)}
+				{number !== undefined && (caption || Astro.slots.has('caption')) && <span class="mr-1">.</span>}
+				{id && number === undefined && !caption && !Astro.slots.has('caption') && (
+					<a href={`#${id}`} class="sci-table-anchor font-semibold text-accent-2 hover:underline">#</a>
+				)}
+				{caption}
+				<slot name="caption" />
+			</div>
+		</figcaption>
+	)}
+</figure>
+
+<style is:global>
+	.prose .sci-table table,
+	.sci-table table {
+		width: 100%;
+		border-collapse: collapse;
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+		border-top: 2px solid hsl(var(--theme-text) / 0.8);
+		border-bottom: 2px solid hsl(var(--theme-text) / 0.8);
+	}
+
+	.prose .sci-table thead th,
+	.sci-table thead th {
+		border-bottom: 1px solid hsl(var(--theme-text) / 0.5);
+		border-top: none;
+		border-left: none;
+		border-right: none;
+		padding: 0.5rem 0.75rem;
+		font-weight: 600;
+		vertical-align: bottom;
+	}
+
+	.prose .sci-table tbody td,
+	.sci-table tbody td {
+		padding: 0.45rem 0.75rem;
+		border: none;
+		vertical-align: top;
+	}
+
+	.prose .sci-table tfoot td,
+	.prose .sci-table tfoot th,
+	.sci-table tfoot td,
+	.sci-table tfoot th {
+		border-top: 1px solid hsl(var(--theme-text) / 0.4);
+		border-bottom: none;
+		border-left: none;
+		border-right: none;
+		padding: 0.5rem 0.75rem;
+	}
+
+	.sci-table-caption-text p {
+		display: inline;
+		margin: 0;
+	}
+
+	.sci-table-wrap[data-align-1='left'] :is(th, td):nth-child(1) { text-align: left; }
+	.sci-table-wrap[data-align-1='center'] :is(th, td):nth-child(1) { text-align: center; }
+	.sci-table-wrap[data-align-1='right'] :is(th, td):nth-child(1) { text-align: right; }
+
+	.sci-table-wrap[data-align-2='left'] :is(th, td):nth-child(2) { text-align: left; }
+	.sci-table-wrap[data-align-2='center'] :is(th, td):nth-child(2) { text-align: center; }
+	.sci-table-wrap[data-align-2='right'] :is(th, td):nth-child(2) { text-align: right; }
+
+	.sci-table-wrap[data-align-3='left'] :is(th, td):nth-child(3) { text-align: left; }
+	.sci-table-wrap[data-align-3='center'] :is(th, td):nth-child(3) { text-align: center; }
+	.sci-table-wrap[data-align-3='right'] :is(th, td):nth-child(3) { text-align: right; }
+
+	.sci-table-wrap[data-align-4='left'] :is(th, td):nth-child(4) { text-align: left; }
+	.sci-table-wrap[data-align-4='center'] :is(th, td):nth-child(4) { text-align: center; }
+	.sci-table-wrap[data-align-4='right'] :is(th, td):nth-child(4) { text-align: right; }
+
+	.sci-table-wrap[data-align-5='left'] :is(th, td):nth-child(5) { text-align: left; }
+	.sci-table-wrap[data-align-5='center'] :is(th, td):nth-child(5) { text-align: center; }
+	.sci-table-wrap[data-align-5='right'] :is(th, td):nth-child(5) { text-align: right; }
+
+	.sci-table-wrap[data-align-6='left'] :is(th, td):nth-child(6) { text-align: left; }
+	.sci-table-wrap[data-align-6='center'] :is(th, td):nth-child(6) { text-align: center; }
+	.sci-table-wrap[data-align-6='right'] :is(th, td):nth-child(6) { text-align: right; }
+
+	.sci-table-wrap[data-align-7='left'] :is(th, td):nth-child(7) { text-align: left; }
+	.sci-table-wrap[data-align-7='center'] :is(th, td):nth-child(7) { text-align: center; }
+	.sci-table-wrap[data-align-7='right'] :is(th, td):nth-child(7) { text-align: right; }
+
+	.sci-table-wrap[data-align-8='left'] :is(th, td):nth-child(8) { text-align: left; }
+	.sci-table-wrap[data-align-8='center'] :is(th, td):nth-child(8) { text-align: center; }
+	.sci-table-wrap[data-align-8='right'] :is(th, td):nth-child(8) { text-align: right; }
+
+	.sci-table-wrap[data-align-9='left'] :is(th, td):nth-child(9) { text-align: left; }
+	.sci-table-wrap[data-align-9='center'] :is(th, td):nth-child(9) { text-align: center; }
+	.sci-table-wrap[data-align-9='right'] :is(th, td):nth-child(9) { text-align: right; }
+
+	.sci-table-wrap[data-align-10='left'] :is(th, td):nth-child(10) { text-align: left; }
+	.sci-table-wrap[data-align-10='center'] :is(th, td):nth-child(10) { text-align: center; }
+	.sci-table-wrap[data-align-10='right'] :is(th, td):nth-child(10) { text-align: right; }
+
+	.sci-table-wrap[data-align-11='left'] :is(th, td):nth-child(11) { text-align: left; }
+	.sci-table-wrap[data-align-11='center'] :is(th, td):nth-child(11) { text-align: center; }
+	.sci-table-wrap[data-align-11='right'] :is(th, td):nth-child(11) { text-align: right; }
+
+	.sci-table-wrap[data-align-12='left'] :is(th, td):nth-child(12) { text-align: left; }
+	.sci-table-wrap[data-align-12='center'] :is(th, td):nth-child(12) { text-align: center; }
+	.sci-table-wrap[data-align-12='right'] :is(th, td):nth-child(12) { text-align: right; }
+</style>
