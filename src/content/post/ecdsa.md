@@ -5,6 +5,7 @@ publishDate: '12 December 2024'
 tags: ['Cryptography', 'Math']
 coverImage:
   src: '../../assets/covers/ecdsa.webp'
+  srcLight: '../../assets/covers/ecdsa-light.webp'
   alt: 'Minimalist cyan elliptic curve with a golden secant line intersecting points on a dark coordinate grid.'
 ogImage: '/images/ECDSA.png'
 ---

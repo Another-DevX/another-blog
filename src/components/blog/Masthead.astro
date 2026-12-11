@@ -42,13 +42,32 @@ else if (typeof data.peerReviewed === "string" && data.peerReviewed) metaParts.p
 	{
 		data.coverImage && (
 			<div class="mb-6 aspect-[16/9] overflow-hidden rounded-sm">
-				<Image
-					alt={data.coverImage.alt}
-					class="h-full w-full object-cover"
-					fetchpriority="high"
-					loading="eager"
-					src={data.coverImage.src}
-				/>
+				{data.coverImage.srcLight ? (
+					<>
+						<Image
+							alt={data.coverImage.alt}
+							class="sci-figure-img sci-figure-img-light h-full w-full object-cover"
+							fetchpriority="high"
+							loading="eager"
+							src={data.coverImage.srcLight}
+						/>
+						<Image
+							alt={data.coverImage.alt}
+							class="sci-figure-img sci-figure-img-dark h-full w-full object-cover"
+							fetchpriority="high"
+							loading="eager"
+							src={data.coverImage.src}
+						/>
+					</>
+				) : (
+					<Image
+						alt={data.coverImage.alt}
+						class="sci-figure-img h-full w-full object-cover"
+						fetchpriority="high"
+						loading="eager"
+						src={data.coverImage.src}
+					/>
+				)}
 			</div>
 		)
 	}

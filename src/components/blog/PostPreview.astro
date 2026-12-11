@@ -46,13 +46,32 @@ const showCover = Boolean(withDesc && post.data.coverImage);
 				href={`/posts/${post.id}/`}
 				tabindex="-1"
 			>
-				<Image
-					alt={post.data.coverImage.alt}
-					class="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
-					loading="lazy"
-					src={post.data.coverImage.src}
-					width={256}
-				/>
+				{post.data.coverImage.srcLight ? (
+					<>
+						<Image
+							alt={post.data.coverImage.alt}
+							class="sci-figure-img sci-figure-img-light h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+							loading="lazy"
+							src={post.data.coverImage.srcLight}
+							width={256}
+						/>
+						<Image
+							alt={post.data.coverImage.alt}
+							class="sci-figure-img sci-figure-img-dark h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+							loading="lazy"
+							src={post.data.coverImage.src}
+							width={256}
+						/>
+					</>
+				) : (
+					<Image
+						alt={post.data.coverImage.alt}
+						class="sci-figure-img h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+						loading="lazy"
+						src={post.data.coverImage.src}
+						width={256}
+					/>
+				)}
 			</a>
 		)
 	}

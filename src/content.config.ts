@@ -49,6 +49,7 @@ const post = defineCollection({
 				.object({
 					alt: z.string(),
 					src: image(),
+					srcLight: image().optional(),
 				})
 				.optional(),
 			draft: z.boolean().default(false),

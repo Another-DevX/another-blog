@@ -5,6 +5,7 @@ publishDate: '23 December 2025'
 tags: ['Cryptography', 'Privacy']
 coverImage:
   src: '../../assets/covers/privacy-protocols.webp'
+  srcLight: '../../assets/covers/privacy-protocols-light.webp'
   alt: 'Minimalist cyan cryptographic Merkle tree with a golden zero-knowledge proof path and geometric shield ring on a dark background.'
 ogImage: '/images/merkle_tree.jpg'
 ---

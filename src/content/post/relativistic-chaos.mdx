@@ -9,6 +9,7 @@ authors:
     affiliation: 'Instituto de Física, Universidad de Antioquia, Medellín, Colombia'
 coverImage:
   src: '../../assets/covers/relativistic-chaos.webp'
+  srcLight: '../../assets/covers/relativistic-chaos-light.webp'
   alt: 'Conceptual illustration of nested cyan loops and a folded red bundle of lines.'
 resources:
   pdf: '/research/relativistic-chaos/monograph-es.pdf'
@@ -17,8 +18,7 @@ resources:
 ---
 
 import Figure from '../../components/scientific/media/Figure.astro';
-import { OscillatorPlots } from '../../components/research/OscillatorPlots';
-import NewtonianSection from '../../components/research/NewtonianSection.astro';
+import OscillatorOrbitAnimation from '../../components/research/OscillatorOrbitAnimation.astro';
 
 **Translation note.** We used AI to translate this post from the original Spanish monograph.
 
@@ -230,8 +230,6 @@ $$
 
 The equations of motion are integrated numerically using DOP853. Implementation and numerical validation details are given in the accompanying notebook. Hereafter we omit the tildes on the dimensionless variables.
 
-<OscillatorPlots client:visible kind="energy" />
-
 ## Results and Discussion
 
 ### Comparison of Newtonian and Relativistic Dynamics
@@ -247,7 +245,7 @@ Phase portraits projected onto $(x,p_x)$ for the Newtonian and relativistic osci
   </Fragment>
 </Figure>
 
-<OscillatorPlots client:visible kind="phase" />
+<OscillatorOrbitAnimation kind="phase" />
 
 This difference is also apparent in the Poincaré sections of Fig. [2](#fig-poincare-comparison). The Newtonian system exhibits concentric invariant curves, whereas the relativistic system exhibits stability islands and structures associated with resonances and separatrices.
 
@@ -262,7 +260,7 @@ Poincaré sections for the Newtonian ($H_0=29$) and relativistic ($H=30$) oscill
 
 The appearance of these structures marks a qualitative change in the dynamics. On its own it provides insufficient evidence of chaos.
 
-<NewtonianSection />
+<OscillatorOrbitAnimation kind="section" />
 
 ### Two-Dimensional Dynamics
 
@@ -289,8 +287,6 @@ Temporal convergence of the largest Lyapunov exponent for selected trajectories 
 
   </Fragment>
 </Figure>
-
-<OscillatorPlots client:visible kind="lyapunov" />
 
 <Figure id="fig-poincare3d" number={5} srcLight="/figures/relativistic-chaos/poincare_3d.webp" srcDark="/figures/relativistic-chaos/poincare_3d-dark.webp" width="wide"
   alt="Six Poincaré projections arranged by phase plane and by isotropic, axially symmetric, or anisotropic potential.">
