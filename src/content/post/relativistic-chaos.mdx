@@ -2,6 +2,7 @@
 title: 'Relativistic Chaos in the Anisotropic Harmonic Oscillator'
 description: 'A research note on relativistic coupling, Poincaré sections, and Lyapunov exponents in the anisotropic harmonic oscillator.'
 publishDate: '2026-12-10'
+sortOrder: 1
 tags: ['Physics', 'Special Relativity', 'Dynamical Systems', 'Numerical Methods']
 postType: 'research-note'
 authors:
@@ -10,7 +11,7 @@ authors:
 coverImage:
   src: '../../assets/covers/relativistic-chaos.webp'
   srcLight: '../../assets/covers/relativistic-chaos-light.webp'
-  alt: 'Conceptual illustration of nested cyan loops and a folded red bundle of lines.'
+  alt: 'Conceptual illustration of nested closed curves beside a folded bundle of fine trajectories.'
 resources:
   pdf: '/research/relativistic-chaos/monograph-es.pdf'
   notebook: '/research/relativistic-chaos/caos_relativista.ipynb'
@@ -245,6 +246,10 @@ Phase portraits projected onto $(x,p_x)$ for the Newtonian and relativistic osci
   </Fragment>
 </Figure>
 
+:::note
+Watch the particle move in $(x,y)$ on the left. The dot on the right uses the same $x$ and the instantaneous momentum $p_x$, showing how a single orbit draws a curve in the projected phase plane. Playback starts at a steady speed and accelerates after three seconds.
+:::
+
 <OscillatorOrbitAnimation kind="phase" />
 
 This difference is also apparent in the Poincaré sections of Fig. [2](#fig-poincare-comparison). The Newtonian system exhibits concentric invariant curves, whereas the relativistic system exhibits stability islands and structures associated with resonances and separatrices.
@@ -259,6 +264,10 @@ Poincaré sections for the Newtonian ($H_0=29$) and relativistic ($H=30$) oscill
 </Figure>
 
 The appearance of these structures marks a qualitative change in the dynamics. On its own it provides insufficient evidence of chaos.
+
+:::note
+The same particle follows the same orbit. Each time it crosses $y=0$ with $p_y>0$, the animation briefly holds at the crossing and leaves the corresponding $(x,p_x)$ point on the right. The accumulated points form the Poincaré section for this orbit.
+:::
 
 <OscillatorOrbitAnimation kind="section" />
 

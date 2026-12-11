@@ -19,5 +19,6 @@ export function collectionDateSort(
 	a: CollectionEntry<"post">,
 	b: CollectionEntry<"post">,
 ) {
-	return b.data.publishDate.getTime() - a.data.publishDate.getTime();
+	return b.data.publishDate.getTime() - a.data.publishDate.getTime()
+		|| (a.data.sortOrder ?? 0) - (b.data.sortOrder ?? 0);
 }

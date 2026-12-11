@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESOURCES = ROOT / "public/research/relativistic-chaos"
 OUTPUT = ROOT / "public/figures/relativistic-chaos"
 NOTEBOOK = RESOURCES / "caos_relativista.ipynb"
+ANIMATION_ORBIT = ROOT / "src/data/oscillator-animation-orbit.json"
 PLOTS = {
     9: "phase_portrait_comparison",
     11: "poincare_2d",
@@ -75,6 +76,48 @@ def write_json(filename, payload):
     )
 
 
+def export_animation_orbit(namespace, metadata):
+    """Sample the Figure 1 orbit and locate its crossings on the same integration."""
+    stiffness = (1.0, 1.5, 1.0)
+    energy = 5.0
+    initial = namespace["ic_at_energy"](1.2, 1.5, 0.0, 0.0, energy, stiffness)
+    first_time, last_time = 1.0, 88.0
+    times = np.linspace(first_time, last_time, 871)
+
+    def crossing(_time, state, _stiffness):
+        return state[1]
+
+    crossing.direction = 1.0
+    orbit = namespace["solve_ivp"](
+        namespace["eom_rel"], (0.0, last_time), initial,
+        method="DOP853", args=(stiffness,), t_eval=times, events=crossing,
+        rtol=namespace["RTOL"], atol=namespace["ATOL"],
+    )
+    if not orbit.success:
+        raise RuntimeError(orbit.message)
+    events = [
+        [float(t), float(state[0]), float(state[3])]
+        for t, state in zip(orbit.t_events[0], orbit.y_events[0], strict=True)
+        if t >= first_time and state[4] > 0
+    ]
+    samples = np.column_stack((orbit.t, orbit.y[[0, 1, 3], :].T))
+    record = {
+        "metadata": {
+            **metadata,
+            "alpha": stiffness[1],
+            "energy": energy,
+            "initial": initial.tolist(),
+            "sampleColumns": ["t", "x", "y", "px"],
+            "crossingColumns": ["t", "x", "px"],
+            "timeResolution": "Δt = 0.1 for playback; crossings located by the solver event detector",
+        },
+        "samples": samples.tolist(),
+        "crossings": events,
+    }
+    ANIMATION_ORBIT.parent.mkdir(parents=True, exist_ok=True)
+    ANIMATION_ORBIT.write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -83,6 +126,9 @@ def main():
     )
     mode.add_argument(
         "--mode-energy-only", action="store_true", help="Regenerate only the worked example of mode energies."
+    )
+    mode.add_argument(
+        "--animation-orbit-only", action="store_true", help="Regenerate the shared orbit for the two animations."
     )
     args = parser.parse_args()
     cells = json.loads(NOTEBOOK.read_text())["cells"]
@@ -106,6 +152,10 @@ def main():
         namespace["plt"].show = lambda: None
         for index in [3, 5, 17]:
             exec(compile("".join(cells[index]["source"]), f"notebook:cell-{index}", "exec"), namespace)
+
+        export_animation_orbit(namespace, metadata)
+        if args.animation_orbit_only:
+            return
 
         # Worked example in the planar invariant subspace, using the notebook integrator.
         stiffness = (1.0, 1.5, 1.0)

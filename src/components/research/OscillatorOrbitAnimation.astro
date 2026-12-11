@@ -1,0 +1,248 @@
+---
+import orbit from '../../data/oscillator-animation-orbit.json';
+
+interface Props {
+  kind: 'phase' | 'section';
+}
+
+const { kind } = Astro.props;
+const section = kind === 'section';
+const projectX = (x: number) => 150 + 36 * x;
+const projectY = (y: number) => 94 - 29 * y;
+const projectMomentum = (p: number) => 94 - 15 * p;
+const source = [
+  ...orbit.samples,
+  ...orbit.crossings.map(([t, x, px]) => [t, x, 0, px]),
+].sort(([a], [b]) => a - b);
+let positionLength = 0;
+let phaseLength = 0;
+const frames = source.map(([time, x, y, px], index) => {
+  if (index > 0) {
+    const [, previousX, previousY, previousPx] = source[index - 1];
+    positionLength += Math.hypot(36 * (x - previousX), 29 * (y - previousY));
+    phaseLength += Math.hypot(36 * (x - previousX), 15 * (px - previousPx));
+  }
+  return [time, projectX(x), projectY(y), projectMomentum(px), positionLength, phaseLength];
+});
+const crossings = orbit.crossings.map(([time, x, px]) => [time, projectX(x), projectMomentum(px)]);
+const [, finalX, finalY, finalPx] = frames[frames.length - 1];
+const positionTrace = frames.map((frame) => frame[1].toFixed(2) + ',' + frame[2].toFixed(2)).join(' ');
+const phaseTrace = frames.map((frame) => frame[1].toFixed(2) + ',' + frame[3].toFixed(2)).join(' ');
+const playbackData = frames.map(([time, x, y, px, length, pxLength]) => [
+  time, Number(x.toFixed(2)), Number(y.toFixed(2)), Number(px.toFixed(2)),
+  Number((length / positionLength).toFixed(5)), Number((pxLength / phaseLength).toFixed(5)),
+]);
+---
+
+<oscillator-orbit-animation class="not-prose my-7 block border-y border-themeBorder py-4"
+  data-kind={kind} data-frames={JSON.stringify(playbackData)}
+  data-crossings={section ? JSON.stringify(crossings) : undefined}>
+  <figure class="m-0">
+    <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
+      <span class="font-semibold">{section ? 'Building the Poincaré section' : 'Building the phase trajectory'}</span>
+      <span class="text-sm text-textColor/65">Relativistic orbit · α = {orbit.metadata.alpha} · ℰ = {orbit.metadata.energy}</span>
+    </figcaption>
+
+    <div class="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
+      <div class="min-w-0">
+        <p class="text-center text-sm text-textColor/75">Particle position (x, y)</p>
+        <svg viewBox="0 0 300 188" class="mx-auto block w-full max-w-xs" role="img"
+          aria-label={section ? 'The particle crosses the line y equals zero in both directions' : 'The particle traces its orbit in the x–y plane'}>
+          <g stroke="currentColor" stroke-width="1" stroke-opacity=".35">
+            <path d="M27 94h246M150 16v156" fill="none" />
+          </g>
+          {section && <path d="M27 94h246" class="stroke-accent" stroke-dasharray="4 3" stroke-opacity=".75" />}
+          <g fill="currentColor" font-size="13">
+            <text x="278" y="99">x</text>
+            <text x="158" y="24">y</text>
+            {section && <text x="27" y="82" class="fill-accent">y = 0</text>}
+          </g>
+          <polyline data-position-trace points={positionTrace} pathLength="1" fill="none"
+            class="stroke-textColor/50" stroke-width="1.15" stroke-linejoin="round" />
+          <circle data-particle cx={finalX} cy={finalY} r="4" class="fill-accent" />
+        </svg>
+      </div>
+
+      <div class="min-w-0">
+        <p class="text-center text-sm text-textColor/75">{section ? 'Section points (x, pₓ)' : 'Phase projection (x, pₓ)'}</p>
+        <svg viewBox="0 0 300 188" class="mx-auto block w-full max-w-xs" role="img"
+          aria-label={section ? 'A section point is recorded at each upward crossing' : 'The particle’s horizontal position and momentum trace a curve'}>
+          <path d="M27 94h246M150 16v156" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".35" />
+          <g fill="currentColor" font-size="13">
+            <text x="278" y="99">x</text>
+            <text x="158" y="24">pₓ</text>
+          </g>
+          {section ? crossings.map(([, x, px]) => (
+            <circle data-section-point cx={x} cy={px} r="3" class="fill-accent" />
+          )) : (
+            <>
+              <polyline data-phase-trace points={phaseTrace} pathLength="1" fill="none"
+                class="stroke-textColor/50" stroke-width="1.15" stroke-linejoin="round" />
+              <circle data-phase-point cx={finalX} cy={finalPx} r="4" class="fill-accent" />
+            </>
+          )}
+        </svg>
+      </div>
+    </div>
+  </figure>
+
+  <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+    <button data-playback type="button" hidden
+      class="rounded border border-themeBorder px-2.5 py-1 hover:border-accent focus-visible:outline focus-visible:outline-accent">Play</button>
+    {section && <span data-crossing-count class="text-textColor/75 tabular-nums">{crossings.length} upward crossings recorded</span>}
+  </div>
+</oscillator-orbit-animation>
+
+<script>
+  const playbackSeconds = 15;
+  const linearSeconds = 3;
+  const rampSeconds = 7;
+  const maxRate = 4;
+  const growth = Math.log(maxRate) / rampSeconds;
+  const rampEnd = linearSeconds + rampSeconds;
+  const distanceAtCap = linearSeconds + (maxRate - 1) / growth;
+
+  function advance(seconds: number) {
+    if (seconds <= linearSeconds) return seconds;
+    if (seconds <= rampEnd) return linearSeconds + Math.expm1(growth * (seconds - linearSeconds)) / growth;
+    return distanceAtCap + maxRate * (seconds - rampEnd);
+  }
+
+  function playbackTime(distance: number) {
+    if (distance <= linearSeconds) return distance;
+    if (distance <= distanceAtCap) return linearSeconds + Math.log1p(growth * (distance - linearSeconds)) / growth;
+    return rampEnd + (distance - distanceAtCap) / maxRate;
+  }
+
+  class OscillatorOrbitAnimation extends HTMLElement {
+    private disconnect?: () => void;
+
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>('[data-playback]');
+      const particle = this.querySelector('[data-particle]');
+      const positionTrace = this.querySelector('[data-position-trace]');
+      const phasePoint = this.querySelector('[data-phase-point]');
+      const phaseTrace = this.querySelector('[data-phase-trace]');
+      const points = Array.from(this.querySelectorAll('[data-section-point]'));
+      const crossingCount = this.querySelector('[data-crossing-count]');
+      if (!button || !particle || !positionTrace || !this.dataset.frames) return;
+
+      const frames: number[][] = JSON.parse(this.dataset.frames);
+      const crossings: number[][] = JSON.parse(this.dataset.crossings ?? '[]');
+      const start = frames[0][0];
+      const end = frames[frames.length - 1][0];
+      const totalAdvance = advance(playbackSeconds);
+      const crossingTimes = crossings.map(([t]) => playbackTime((t - start) * totalAdvance / (end - start)));
+      const hold = 0.55;
+      const duration = playbackSeconds + crossings.length * hold;
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let elapsed = reduceMotion ? duration : 0;
+      let playing = !reduceMotion;
+      let visible = false;
+      let animationFrame: number | undefined;
+      let previous: number | undefined;
+      let index = 0;
+
+      function updateView() {
+        let activeTime = elapsed;
+        let recorded = 0;
+        let holding = false;
+        for (const crossingTime of crossingTimes) {
+          if (activeTime < crossingTime) break;
+          recorded++;
+          if (activeTime < crossingTime + hold) {
+            holding = true;
+            break;
+          }
+          activeTime -= hold;
+        }
+        const time = holding ? crossings[recorded - 1][0]
+          : Math.min(end, start + advance(activeTime) * (end - start) / totalAdvance);
+        if (frames[index][0] > time) index = 0;
+        while (index + 1 < frames.length && frames[index + 1][0] <= time + 1e-9) index++;
+        const [, x, y, px, positionProgress, phaseProgress] = frames[index];
+        particle?.setAttribute('cx', String(x));
+        particle?.setAttribute('cy', String(y));
+        particle?.setAttribute('r', holding ? '6' : '4');
+        positionTrace?.setAttribute('stroke-dasharray', String(positionProgress) + ' 1');
+        phasePoint?.setAttribute('cx', String(x));
+        phasePoint?.setAttribute('cy', String(px));
+        phaseTrace?.setAttribute('stroke-dasharray', String(phaseProgress) + ' 1');
+        points.forEach((point, n) => {
+          point.setAttribute('visibility', n < recorded ? 'visible' : 'hidden');
+          point.setAttribute('r', holding && n === recorded - 1 ? '5' : '3');
+        });
+        if (crossingCount) {
+          const text = recorded + (recorded === 1 ? ' upward crossing recorded' : ' upward crossings recorded');
+          if (crossingCount.textContent !== text) crossingCount.textContent = text;
+        }
+      }
+
+      function updateButton() {
+        if (button) button.textContent = playing ? 'Pause' : elapsed >= duration ? 'Replay' : 'Play';
+      }
+
+      function frame(now: number) {
+        animationFrame = undefined;
+        if (!playing || !visible || document.hidden) {
+          previous = undefined;
+          return;
+        }
+        if (previous !== undefined) elapsed = Math.min(duration, elapsed + (now - previous) / 1000);
+        previous = now;
+        updateView();
+        if (elapsed >= duration) {
+          playing = false;
+          updateButton();
+          return;
+        }
+        animationFrame = requestAnimationFrame(frame);
+      }
+
+      function startIfVisible() {
+        if (visible && playing && !document.hidden && animationFrame === undefined) {
+          previous = undefined;
+          animationFrame = requestAnimationFrame(frame);
+        }
+      }
+
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        previous = undefined;
+        startIfVisible();
+      }, { threshold: 0.15 });
+      observer.observe(this);
+      const onVisibilityChange = () => {
+        previous = undefined;
+        startIfVisible();
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      button.hidden = false;
+      button.onclick = () => {
+        if (elapsed >= duration) {
+          elapsed = 0;
+          updateView();
+        }
+        playing = !playing;
+        updateButton();
+        startIfVisible();
+      };
+      this.disconnect = () => {
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
+      };
+      updateView();
+      updateButton();
+    }
+
+    disconnectedCallback() {
+      this.disconnect?.();
+    }
+  }
+
+  if (!customElements.get('oscillator-orbit-animation')) {
+    customElements.define('oscillator-orbit-animation', OscillatorOrbitAnimation);
+  }
+</script>
