@@ -28,14 +28,14 @@
   :root[data-theme='light'] {
     color-scheme: light;
     /* Calm muted warm parchment light palette with deep purple accent */
-    --theme-bg: 38deg 18% 87%;
-    --theme-link: 258deg 45% 42%;
+    --theme-bg: 36deg 20% 85%;
+    --theme-link: 258deg 45% 40%;
     --theme-text: 220deg 14% 13%;
-    --theme-accent: 272deg 58% 42%;
+    --theme-accent: 272deg 58% 40%;
     --theme-accent-2: 220deg 16% 8%;
-    --theme-quote: 272deg 48% 40%;
-    --theme-surface: 38deg 20% 91%;
-    --theme-border: 36deg 12% 72%;
+    --theme-quote: 272deg 48% 38%;
+    --theme-surface: 40deg 26% 93%;
+    --theme-border: 36deg 14% 68%;
     --h2-color: hsl(var(--theme-accent));
     --h3-color: hsl(var(--theme-accent));
     --h4-color: hsl(var(--theme-accent));
