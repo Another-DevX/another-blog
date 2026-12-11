@@ -1,0 +1,94 @@
+---
+export type AcademicKind =
+  | 'definition'
+  | 'theorem'
+  | 'proposition'
+  | 'lemma'
+  | 'corollary'
+  | 'proof'
+  | 'remark'
+  | 'assumption'
+  | 'appendix';
+
+export interface Props {
+  kind: AcademicKind;
+  id?: string;
+  title?: string;
+  number?: string | number;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const {
+  kind,
+  id,
+  title,
+  number,
+  collapsible,
+  defaultOpen = kind === 'appendix',
+  label,
+  class: className,
+} = Astro.props;
+
+const kindDisplayNames: Record<AcademicKind, string> = {
+  definition: 'Definition',
+  theorem: 'Theorem',
+  proposition: 'Proposition',
+  lemma: 'Lemma',
+  corollary: 'Corollary',
+  proof: 'Proof',
+  remark: 'Remark',
+  assumption: 'Assumption',
+  appendix: 'Appendix',
+};
+
+const displayName = kindDisplayNames[kind] ?? 'Block';
+const headerLabel = label ?? (number !== undefined && number !== '' ? `${displayName} ${number}` : displayName);
+const blockClass = ['academic-block', `academic-block--${kind}`, className].filter(Boolean).join(' ');
+const numStr = number !== undefined ? String(number) : undefined;
+---
+
+{collapsible ? (
+  <details id={id} open={defaultOpen} class={blockClass} data-sci-kind={displayName} data-sci-number={numStr}>
+    <summary class="academic-block-header cursor-pointer select-none">
+      <span class="academic-block-label">{headerLabel}.</span>
+      {title && <span class="academic-block-title">({title})</span>}
+      {id && <a href={`#${id}`} class="academic-block-anchor" aria-label={`Link to ${headerLabel}`}>#</a>}
+    </summary>
+    <div class="academic-block-body">
+      <slot />
+      {kind === 'proof' && <span class="academic-block-qed" aria-label="Q.E.D.">□</span>}
+    </div>
+  </details>
+) : (
+  <section id={id} class={blockClass} data-sci-kind={displayName} data-sci-number={numStr}>
+    <header class="academic-block-header">
+      <span class="academic-block-label">{headerLabel}.</span>
+      {title && <span class="academic-block-title">({title})</span>}
+      {id && <a href={`#${id}`} class="academic-block-anchor" aria-label={`Link to ${headerLabel}`}>#</a>}
+    </header>
+    <div class="academic-block-body">
+      <slot />
+      {kind === 'proof' && <span class="academic-block-qed" aria-label="Q.E.D.">□</span>}
+    </div>
+  </section>
+)}
+
+<style>
+  .academic-block-body > :first-child {
+    margin-top: 0;
+  }
+  .academic-block-body > :last-child {
+    margin-bottom: 0;
+  }
+  .academic-block-qed {
+    display: block;
+    text-align: right;
+    font-size: 1rem;
+    line-height: 1;
+    margin-top: 0.25rem;
+    color: hsl(var(--theme-text) / 0.75);
+  }
+</style>
